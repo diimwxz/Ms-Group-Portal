@@ -50,7 +50,7 @@
     .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 60px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; };
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
     @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
 
@@ -80,12 +80,21 @@
     .status-Missed { background: #fee2e2; color: #b91c1c; }
     .status-ToDo { background: #fef3c7; color: #b45309; }
 
+    .empty-state {
+      padding: 30px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #fafafa;
+    }
+
     .asg-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .asg-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .asg-title { font-size: 16px; font-weight: 700; color: #111827; }
     .asg-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
 
-    /* Assignment Detail & Upload Page (Matching Screenshot 10) */
     .asg-detail-header {
       background: #fff;
       border: 1px solid var(--border);
@@ -99,39 +108,10 @@
       flex-wrap: wrap;
       box-shadow: var(--shadow);
     }
-    .asg-detail-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #111827;
-      text-align: center;
-    }
-    .due-pill {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-    .file-drop-box {
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 11px 14px;
-      background: #fff;
-      width: 100%;
-    }
-    .instruction-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 14px;
-      color: #1f2937;
-      line-height: 1.65;
-      white-space: pre-line;
-      margin-top: 12px;
-    }
+    .asg-detail-title { font-size: 19px; font-weight: 800; color: #111827; text-align: center; }
+    .due-pill { background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+    .file-drop-box { border: 1px solid #d1d5db; border-radius: 10px; padding: 11px 14px; background: #fff; width: 100%; }
+    .instruction-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 14px; color: #1f2937; line-height: 1.65; white-space: pre-line; margin-top: 12px; }
 
     .mistake-row { margin-bottom: 16px; }
     .mistake-header { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; gap: 8px; }
@@ -216,8 +196,8 @@
       </div>
       <nav class="nav-bar">
         <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">Home</button>
-        <button class="nav-tab" data-tab="anki" onclick="switchTab('anki')">Daily Anki <span id="badgeAnki" class="nav-badge">0</span></button>
-        <button class="nav-tab" data-tab="assignments" onclick="switchTab('assignments')">Assignments <span id="badgeAssignments" class="nav-badge">0</span></button>
+        <button class="nav-tab" data-tab="anki" onclick="switchTab('anki')">Daily Anki <span id="badgeAnki" class="nav-badge zero">0</span></button>
+        <button class="nav-tab" data-tab="assignments" onclick="switchTab('assignments')">Assignments <span id="badgeAssignments" class="nav-badge zero">0</span></button>
         <button class="nav-tab" data-tab="extras" onclick="switchTab('extras')">Punishments &amp; Extras <span id="badgeExtras" class="nav-badge zero">0</span></button>
         <button class="nav-tab" data-tab="stats" onclick="switchTab('stats')">Statistics &amp; Progress</button>
         <button class="nav-tab" data-tab="resources" onclick="switchTab('resources')">Practice Resources</button>
@@ -231,22 +211,22 @@
           <div class="card" style="padding:16px 18px;">
             <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Homework To Do</div>
             <div id="statHomeTodo" style="font-size:26px;font-weight:800;color:var(--primary);margin-top:4px;">0</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Check deadlines carefully</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Active assignments</div>
           </div>
           <div class="card" style="padding:16px 18px;">
-            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Latest Overall Band</div>
-            <div id="statHomeBand" style="font-size:26px;font-weight:800;color:var(--green);margin-top:4px;">—</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Mrs Mock Benchmark</div>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Your Latest Mock Test</div>
+            <div id="statHomeBand" style="font-size:26px;font-weight:800;color:var(--green);margin-top:4px;">0.0</div>
+            <div id="statHomeBandSub" style="font-size:12px;color:var(--muted);margin-top:2px;">Not taken yet</div>
           </div>
           <div class="card" style="padding:16px 18px;">
             <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">#1 Weak Question Type</div>
-            <div id="statHomeWeak" style="font-size:15px;font-weight:800;color:var(--brand-red);margin-top:8px;">—</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">See Statistics for study plan</div>
+            <div id="statHomeWeak" style="font-size:15px;font-weight:800;color:var(--brand-red);margin-top:8px;">None yet</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">See Statistics for analysis</div>
           </div>
           <div class="card" style="padding:16px 18px;">
             <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Daily Anki Cards</div>
             <div id="statHomeAnki" style="font-size:26px;font-weight:800;color:var(--purple);margin-top:4px;">0</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Band 7+ collocations &amp; hedging</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Vocabulary &amp; hedging</div>
           </div>
         </div>
 
@@ -256,7 +236,7 @@
               <h2 class="section-title">Teacher Announcements — Mrs</h2>
               <p class="section-sub" style="margin-bottom:0;">Updates, mock exam schedules, and homework notices from your IELTS teacher.</p>
             </div>
-            <button class="btn-primary" onclick="switchTab('assignments')">Go to Homework Upload →</button>
+            <button class="btn-primary" onclick="switchTab('assignments')">Go to Assignments →</button>
           </div>
           <div id="announcementsList"></div>
         </div>
@@ -265,20 +245,19 @@
       <!-- TAB 2: DAILY ANKI -->
       <section id="tab-anki" class="hidden">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <h2 class="section-title">Daily Anki — Band 7+ Vocabulary &amp; Hedging</h2>
-              <p class="section-sub">Click the flashcard to reveal the definition and IELTS example sentence, then rate your recall.</p>
+              <h2 class="section-title">Daily Anki — Vocabulary &amp; Hedging</h2>
+              <p class="section-sub" style="margin-bottom:0;">Click a flashcard to reveal its meaning and IELTS example sentence.</p>
             </div>
-            <div id="ankiProgressText" style="font-size:13px;font-weight:700;color:var(--primary);">Card 1 of 6</div>
+            <div id="ankiProgressText" style="font-size:13px;font-weight:700;color:var(--primary);">0 cards</div>
           </div>
           <div id="ankiContainer"></div>
         </div>
       </section>
 
-      <!-- TAB 3: HOMEWORK ASSIGNMENTS (LIST VIEW + DEDICATED UPLOAD VIEW) -->
+      <!-- TAB 3: HOMEWORK ASSIGNMENTS -->
       <section id="tab-assignments" class="hidden">
-        <!-- 3A: Assignments List View -->
         <div id="asgListView" class="card">
           <h2 class="section-title">Homework Assignments</h2>
           <p class="section-sub">Upload your Listening &amp; Reading result screenshots, grammar workbook photos, essays, or Speaking recordings before the deadline.</p>
@@ -295,20 +274,19 @@
           <div id="assignmentsList"></div>
         </div>
 
-        <!-- 3B: Dedicated Assignment Detail & Upload View (Matching Screenshot 10) -->
+        <!-- Dedicated Assignment Detail & Upload View -->
         <div id="asgDetailView" class="hidden">
           <div class="asg-detail-header">
             <button type="button" class="btn-outline" onclick="closeAssignmentDetail()">← Back to Assignments</button>
             <div id="detailAsgTitle" class="asg-detail-title">Assignment Title</div>
-            <div id="detailAsgDue" class="due-pill">Due: Dec 11, 11:59 PM</div>
+            <div id="detailAsgDue" class="due-pill">Due: —</div>
           </div>
 
           <div class="grid-2" style="align-items:start;">
-            <!-- Left Column: Instructions & Teacher Feedback -->
             <div class="card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
                 <h3 style="font-size:17px;font-weight:800;">Instructions</h3>
-                <span id="detailAsgSkill" class="skill-tag">LISTENING</span>
+                <span id="detailAsgSkill" class="skill-tag">HOMEWORK</span>
               </div>
               <div id="detailAsgDesc" class="instruction-box"></div>
               <div id="detailInstructionImgWrap" class="hidden" style="margin-top:14px;">
@@ -318,7 +296,6 @@
               <div id="detailTeacherFeedbackBox" class="coach-box hidden" style="margin-top:16px;"></div>
             </div>
 
-            <!-- Right Column: Upload Completed Pages -->
             <div class="card">
               <h3 style="font-size:17px;font-weight:800;margin-bottom:14px;">Upload Completed Pages</h3>
               <form id="homeworkForm" onsubmit="submitHomework(event)">
@@ -333,7 +310,6 @@
                   <div id="subImagesPreviewGrid" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
                 </div>
 
-                <!-- Listening / Reading Section Mistake Logger -->
                 <div id="hwSectionLogger" class="hidden" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;">
                   <div style="font-weight:800;font-size:13px;color:var(--primary);margin-bottom:8px;">
                     Listening / Reading Section Mistakes (Auto-Analyzes Weakest Question Types)
@@ -401,13 +377,13 @@
         <div class="grid-2" style="margin-bottom:20px;">
           <div class="card">
             <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">Your IELTS Score Trajectory</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Tracks every rise and drop across 40-question Tests &amp; Mock Exams:</p>
+            <p id="trajSubText" style="font-size:13px;color:var(--muted);margin-bottom:14px;">Your latest mock test: 0.0</p>
             <div style="height:260px;"><canvas id="trajectoryChart"></canvas></div>
           </div>
 
           <div class="card">
             <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">You vs. Mrs Benchmark</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Compare your latest Mock Exam bands against the group average and highest score:</p>
+            <p id="benchSubText" style="font-size:13px;color:var(--muted);margin-bottom:14px;">Your latest mock test: 0.0</p>
             <div style="height:260px;"><canvas id="benchmarkChart"></canvas></div>
           </div>
         </div>
@@ -441,7 +417,7 @@
       <section id="tab-resources" class="hidden">
         <div class="card">
           <h2 class="section-title">Practice Resources &amp; Study Guides</h2>
-          <p class="section-sub">Curated IELTS materials, Band 7+ Writing blueprints, and Listening/Reading strategy guides for Mrs students.</p>
+          <p class="section-sub">Study materials and guides uploaded by your teacher.</p>
           <div class="filter-row" id="resFilters">
             <button class="filter-pill active" onclick="setResFilter('All', this)">All</button>
             <button class="filter-pill" onclick="setResFilter('Listening', this)">Listening</button>
@@ -449,7 +425,7 @@
             <button class="filter-pill" onclick="setResFilter('Writing', this)">Writing</button>
             <button class="filter-pill" onclick="setResFilter('Speaking', this)">Speaking</button>
           </div>
-          <div id="resourcesGrid" class="grid-2"></div>
+          <div id="resourcesGrid"></div>
         </div>
       </section>
     </main>
@@ -546,7 +522,7 @@
 <script>
 
 const DEFAULT_FIREBASE_URL = "https://mrs-group-portal-7df82-default-rtdb.asia-southeast1.firebasedatabase.app";
-const STORAGE_KEY = "mrs_ielts_hub_v2";
+const STORAGE_KEY = "mrs_ielts_hub_v3";
 const FB_URL_KEY = "mrs_ielts_fb_url";
 
 const DEFAULT_STUDENTS = [
@@ -703,50 +679,16 @@ function rawScoreToBand(correctOutOf40) {
 }
 
 function getDefaultData() {
-  const now = new Date();
-  const plusDays = (d) => { const dt = new Date(now.getTime() + d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
-  const minusDays = (d) => { const dt = new Date(now.getTime() - d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
-
   return {
     students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
-    announcements: [
-      { id: "ann-1", tag: "MOCK EXAM", pinned: true, title: "Mrs Full IELTS Mock Exam — Saturday at 10:00 AM", body: "All Mrs group students must arrive 15 minutes early with a pencil, eraser, and Student ID. Listening audio will be played via speaker—no late entry once Section 1 starts.", createdAt: minusDays(1) },
-      { id: "ann-2", tag: "HOMEWORK NOTICE", pinned: false, title: "Upload Completed Workbook Pages & Section Mistakes", body: "Open your assignment, upload clear photos of your completed pages, and enter your Listening/Reading mistakes per section so your personalized study plan updates automatically.", createdAt: minusDays(2) },
-      { id: "ann-3", tag: "STUDY TIP", pinned: false, title: "Writing Task 2 Focus: Academic Hedging for Band 7+", body: "Use natural hedging collocations from Daily Anki: 'tend to', 'is likely to', 'may inadvertently lead to', and 'can exacerbate'.", createdAt: minusDays(4) }
-    ],
-    assignments: [
-      { id: "asg-1", skill: "GRAMMAR", title: "Complete Sections 59-62", description: "Complete Exercises:\n59  prefer and would rather\n60  Preposition (in/for/about etc.) + -ing\n61  be/get used to ... (I'm used to ...)\n62  Verb + preposition + -ing (succeed in -ing / insist on -ing etc.)", instructionImage: "", deadline: plusDays(2), targetStudent: "ALL" },
-      { id: "asg-2", skill: "LISTENING", title: "3x LISTENING Test Set(s) + Section Mistake Log", description: "Complete 3 Listening tests under exam timing. Upload your result screenshot and enter your mistakes per section & question type.", instructionImage: "", deadline: plusDays(3), targetStudent: "ALL" },
-      { id: "asg-3", skill: "READING", title: "Academic Reading Set #4 (Passages 1–3) + Error Analysis", description: "Complete 40 questions in 60 minutes. Log mistakes for Passage 1, 2, and 3 and tag which question types caused errors.", instructionImage: "", deadline: plusDays(4), targetStudent: "ALL" },
-      { id: "asg-4", skill: "WRITING", title: "Causes/Problems and Solutions Essay (Homework 1)", description: "Write at least 260 words using 3 academic hedging structures. Paste your essay or upload clear workbook photos.", instructionImage: "", deadline: plusDays(5), targetStudent: "ALL" }
-    ],
+    announcements: [],
+    assignments: [],
     submissions: [],
-    testLogs: [
-      { id: "tst-1", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Listening", testName: "October Mock", date: "2026-10-20", sections: { s1: 1, s2: 2, s3: 5, s4: 3 }, totalMistakes: 11, band: 6.5, questionMistakes: { "Listening: Multiple Choice": 5, "Listening: Matching": 4, "Listening: Form / Note / Table / Summary": 2 } },
-      { id: "tst-2", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Reading", testName: "Reading #1 (Nov 23)", date: "2026-11-23", sections: { p1: 2, p2: 5, p3: 7 }, totalMistakes: 14, band: 6.0, questionMistakes: { "Reading: True / False / Not Given": 6, "Reading: Matching Headings": 5, "Reading: Multiple Choice": 3 } }
-    ],
-    mockBenchmarks: [
-      { studentId: "ST-101", studentName: "Aidar Zhasmin", history: [
-        { label: "October Mock", listening: 6.0, reading: 6.5, writing: 5.5, speaking: 5.5, overall: 6.0 },
-        { label: "November Mock", listening: 6.5, reading: 6.0, writing: 6.0, speaking: 6.0, overall: 6.0 },
-        { label: "December Mock", listening: 7.0, reading: 6.5, writing: 6.0, speaking: 6.5, overall: 6.5 }
-      ]}
-    ],
-    ankiCards: [
-      { id: "ank-1", category: "Writing Hedging", front: "may inadvertently lead to", back: "Definition: might unintentionally cause a negative outcome.\nExample: Over-reliance on private vehicles may inadvertently lead to severe urban congestion." },
-      { id: "ank-2", category: "Writing Hedging", front: "can exacerbate", back: "Definition: can make an existing problem worse.\nExample: Rapid deforestation can exacerbate soil erosion and biodiversity loss." },
-      { id: "ank-3", category: "Writing Hedging", front: "tend to / is likely to", back: "Definition: generally happens in most cases.\nExample: Young professionals tend to relocate to major cities for career advancement." },
-      { id: "ank-4", category: "Speaking Band 7+", front: "strike a healthy balance between", back: "Definition: give equal, sensible attention to two things.\nExample: Students need to strike a healthy balance between study and rest." },
-      { id: "ank-5", category: "Reading Paraphrase", front: "mitigate / alleviate", back: "Definition: reduce the severity or harm of something." },
-      { id: "ank-6", category: "Reading Paraphrase", front: "unprecedented", back: "Definition: never done or known before." }
-    ],
+    testLogs: [],
+    mockBenchmarks: [],
+    ankiCards: [],
     extras: [],
-    resources: [
-      { id: "res-1", skill: "Reading", title: "True / False / Not Given Master Guide", description: "Step-by-step elimination checklist and qualifier word list for Mrs students.", tag: "Strategy Sheet", link: "https://ielts.org/take-a-test/preparation-resources" },
-      { id: "res-2", skill: "Listening", title: "Section 3 & 4 Distractor & Signpost Phrases", description: "50 high-frequency speaker correction cues and lecture transition markers.", tag: "Cheat Sheet", link: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" },
-      { id: "res-3", skill: "Writing", title: "Band 7.5+ Task 2 Essay Blueprints", description: "Clear paragraph templates, hedging structures, and natural collocations.", tag: "Writing Template", link: "https://ielts.idp.com/prepare/article-ielts-writing-task-2" },
-      { id: "res-4", skill: "Speaking", title: "Speaking Part 1, 2 & 3 Current Topic Bank", description: "Practice questions on Friendships, Hometown, Technology, and Education.", tag: "Cue Cards", link: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" }
-    ]
+    resources: []
   };
 }
 
@@ -756,25 +698,21 @@ function mergeStudentsWithDefaults(rawStudents) {
   return arr;
 }
 
-function normalizeData(rawObj, useSeedIfEmpty) {
-  const def = getDefaultData();
-  if (!rawObj) return useSeedIfEmpty ? def : {
-    students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
-    announcements: [], assignments: [], submissions: [], testLogs: [], mockBenchmarks: [], ankiCards: [], extras: [], resources: []
-  };
+function normalizeData(rawObj) {
+  if (!rawObj) return getDefaultData();
   return {
     students: mergeStudentsWithDefaults(rawObj.students),
-    announcements: toArray(rawObj.announcements, useSeedIfEmpty ? def.announcements : []),
-    assignments: toArray(rawObj.assignments, useSeedIfEmpty ? def.assignments : []),
+    announcements: toArray(rawObj.announcements, []),
+    assignments: toArray(rawObj.assignments, []),
     submissions: toArray(rawObj.submissions, []),
-    testLogs: toArray(rawObj.testLogs, useSeedIfEmpty ? def.testLogs : []),
-    mockBenchmarks: toArray(rawObj.mockBenchmarks, useSeedIfEmpty ? def.mockBenchmarks : []).map(b => ({
+    testLogs: toArray(rawObj.testLogs, []),
+    mockBenchmarks: toArray(rawObj.mockBenchmarks, []).map(b => ({
       ...b,
       history: toArray(b.history, [])
     })),
-    ankiCards: toArray(rawObj.ankiCards, useSeedIfEmpty ? def.ankiCards : []),
+    ankiCards: toArray(rawObj.ankiCards, []),
     extras: toArray(rawObj.extras, []),
-    resources: toArray(rawObj.resources, useSeedIfEmpty ? def.resources : [])
+    resources: toArray(rawObj.resources, [])
   };
 }
 
@@ -786,7 +724,7 @@ function loadLocalData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
       return def;
     }
-    return normalizeData(JSON.parse(raw), false);
+    return normalizeData(JSON.parse(raw));
   } catch (e) {
     return getDefaultData();
   }
@@ -796,7 +734,7 @@ async function syncFromCloud() {
   const fb = getFirebaseUrl();
   if (!fb) return { data: loadLocalData(), synced: false };
   try {
-    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json?t=${Date.now()}`);
+    const res = await fetch(`${fb}/mrs_ielts_hub_v3.json?t=${Date.now()}`);
     if (!res.ok) throw new Error("Fetch failed");
     const cloudData = await res.json();
     if (cloudData === null) {
@@ -804,7 +742,7 @@ async function syncFromCloud() {
       await pushToCloud(local);
       return { data: local, synced: true };
     }
-    const merged = normalizeData(cloudData, false);
+    const merged = normalizeData(cloudData);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     return { data: merged, synced: true };
   } catch (err) {
@@ -817,7 +755,7 @@ async function pushToCloud(data) {
   const fb = getFirebaseUrl();
   if (!fb) return false;
   try {
-    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json`, {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v3.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -846,7 +784,7 @@ const READING_QTYPES = ["Reading: True / False / Not Given", "Reading: Yes / No 
 
 window.addEventListener("DOMContentLoaded", async () => {
   await refreshAllData();
-  const savedUser = localStorage.getItem("mrs_ielts_student_v2");
+  const savedUser = localStorage.getItem("mrs_ielts_student_v3");
   if (savedUser) {
     try {
       const parsed = JSON.parse(savedUser);
@@ -874,7 +812,6 @@ async function handleStudentLogin() {
     return;
   }
 
-  // Sync latest student credentials from Firebase before verifying
   const res = await syncFromCloud();
   appData = res.data;
 
@@ -891,14 +828,14 @@ async function handleStudentLogin() {
   }
 
   currentUser = { id: stu.id, name: stu.name };
-  localStorage.setItem("mrs_ielts_student_v2", JSON.stringify(currentUser));
+  localStorage.setItem("mrs_ielts_student_v3", JSON.stringify(currentUser));
   document.getElementById("loginView").classList.add("hidden");
   showAppShell();
   renderAll();
 }
 
 function handleLogout() {
-  localStorage.removeItem("mrs_ielts_student_v2");
+  localStorage.removeItem("mrs_ielts_student_v3");
   currentUser = null;
   document.getElementById("appShell").classList.add("hidden");
   document.getElementById("loginView").classList.remove("hidden");
@@ -980,11 +917,18 @@ function getStudentAssignmentsState() {
   return { todo, missed, completed };
 }
 
+function getStudentLatestMock() {
+  const benchObj = appData.mockBenchmarks.find(b => b.studentId === currentUser.id);
+  if (!benchObj || !benchObj.history || !benchObj.history.length) return null;
+  return benchObj.history[benchObj.history.length - 1];
+}
+
 function renderAll() {
   const { todo, missed, completed } = getStudentAssignmentsState();
   const myExtras = appData.extras.filter(e => e.studentId === currentUser.id && e.status !== "Completed");
 
   document.getElementById("badgeAnki").textContent = appData.ankiCards.length;
+  document.getElementById("badgeAnki").classList.toggle("zero", appData.ankiCards.length === 0);
   document.getElementById("badgeAssignments").textContent = todo.length;
   document.getElementById("badgeAssignments").classList.toggle("zero", todo.length === 0);
   document.getElementById("badgeExtras").textContent = myExtras.length;
@@ -993,12 +937,17 @@ function renderAll() {
   document.getElementById("statHomeTodo").textContent = todo.length;
   document.getElementById("statHomeAnki").textContent = appData.ankiCards.length;
 
-  const benchObj = appData.mockBenchmarks.find(b => b.studentId === currentUser.id);
-  const latestBench = benchObj && benchObj.history.length ? benchObj.history[benchObj.history.length - 1] : null;
-  document.getElementById("statHomeBand").textContent = latestBench ? Number(latestBench.overall).toFixed(1) : "—";
+  const latestBench = getStudentLatestMock();
+  if (latestBench) {
+    document.getElementById("statHomeBand").textContent = Number(latestBench.overall).toFixed(1);
+    document.getElementById("statHomeBandSub").textContent = esc(latestBench.label || "Latest Mock Exam");
+  } else {
+    document.getElementById("statHomeBand").textContent = "0.0";
+    document.getElementById("statHomeBandSub").textContent = "Your latest mock test: 0.0 (not taken yet)";
+  }
 
   const myWeakList = computeWeaknessList(currentUser.id, "All");
-  document.getElementById("statHomeWeak").textContent = myWeakList.length ? myWeakList[0].type : "No mistakes logged yet";
+  document.getElementById("statHomeWeak").textContent = myWeakList.length ? myWeakList[0].type : "None yet";
 
   renderAnnouncements();
   renderAnki();
@@ -1021,7 +970,7 @@ function renderAnnouncements() {
       <div style="font-size:16px;font-weight:700;margin-bottom:5px;">${esc(ann.title)}</div>
       <div style="font-size:14px;color:#374151;line-height:1.55;white-space:pre-line;">${esc(ann.body)}</div>
     </div>
-  `).join("") : `<p style="color:var(--muted);font-size:14px;">No announcements yet.</p>`;
+  `).join("") : `<div class="empty-state">No announcements from your teacher yet.</div>`;
 }
 
 function renderAnki() {
@@ -1029,7 +978,7 @@ function renderAnki() {
   const cards = appData.ankiCards;
   if (!cards.length) {
     document.getElementById("ankiProgressText").textContent = "0 cards";
-    container.innerHTML = `<p style="color:var(--muted);">No flashcards available yet.</p>`;
+    container.innerHTML = `<div class="empty-state">No Daily Anki flashcards added yet. Your teacher will upload vocabulary and collocation cards here.</div>`;
     return;
   }
   if (ankiIndex >= cards.length) ankiIndex = 0;
@@ -1074,7 +1023,12 @@ function renderAssignments(todo, missed, completed) {
   headerEl.textContent = currentAsgFilter === "todo" ? "CURRENT ASSIGNMENTS" : currentAsgFilter === "missed" ? "MISSED DEADLINES (LATE SUBMISSION ALLOWED)" : "SUBMITTED & VERIFIED HOMEWORK";
 
   if (!items.length) {
-    listEl.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;">No assignments in this category.</div>`;
+    const emptyMsg = currentAsgFilter === "todo"
+      ? "No homework assignments given yet."
+      : currentAsgFilter === "missed"
+      ? "No missed assignments."
+      : "No completed submissions yet.";
+    listEl.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
     return;
   }
 
@@ -1083,7 +1037,7 @@ function renderAssignments(todo, missed, completed) {
     let badgeHtml = currentAsgFilter === "missed" ? `<span class="status-badge status-Missed">Missed Deadline</span>` : `<span class="status-badge status-ToDo">To Do</span>`;
     if (sub) {
       badgeHtml = sub.status === "Verified"
-        ? `<span class="status-badge status-Verified">Verified: Band ${esc(sub.band || '7.0')}</span>`
+        ? `<span class="status-badge status-Verified">Verified: Band ${esc(sub.band || '0.0')}</span>`
         : `<span class="status-badge status-Submitted">Submitted</span>`;
     }
     return `
@@ -1290,7 +1244,7 @@ function renderExtras() {
         ${ex.status === 'Completed' ? `<span style="font-size:13px;font-weight:700;color:var(--green);">✓ Submitted</span>` : `<button class="btn-red" onclick="openExtraModal('${esc(ex.id)}')">Submit Extra Drill</button>`}
       </div>
     </div>
-  `).join("") : `<div style="padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;">Zero punishments or extra tasks assigned.</div>`;
+  `).join("") : `<div class="empty-state">No punishments or extra tasks assigned.</div>`;
 }
 
 function openExtraModal(id) {
@@ -1354,7 +1308,7 @@ function renderDiagnostics() {
   document.getElementById("listeningCoachBox").innerHTML = topL ? `
     <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:4px;">Most Common Listening Mistake: ${esc(topL.type.replace("Listening: ", ""))} (${topL.count} mistakes • Worst in Section ${worstLIdx + 1})</div>
     <div style="font-size:13px;color:#374151;line-height:1.5;"><strong>Suggestion for Section ${worstLIdx + 1}:</strong> ${esc(sugL)}</div>
-  ` : `<div style="font-size:13px;color:#374151;">Log a Listening test to see your section mistake breakdown and study suggestions.</div>`;
+  ` : `<div style="font-size:13px;color:#374151;">No Listening tests logged yet. Click <strong>+ Log Listening / Reading Test</strong> above after completing a practice test.</div>`;
 
   const rTotals = [0, 0, 0];
   myReading.forEach(t => {
@@ -1377,7 +1331,7 @@ function renderDiagnostics() {
   document.getElementById("readingCoachBox").innerHTML = topR ? `
     <div style="font-size:13px;font-weight:800;color:var(--brand-red);margin-bottom:4px;">Most Common Reading Mistake: ${esc(topR.type.replace("Reading: ", ""))} (${topR.count} mistakes • Worst in Passage ${worstRIdx + 1})</div>
     <div style="font-size:13px;color:#374151;line-height:1.5;"><strong>Suggestion for Passage ${worstRIdx + 1}:</strong> ${esc(sugR)}</div>
-  ` : `<div style="font-size:13px;color:#374151;">Log a Reading test to see your passage mistake breakdown and study suggestions.</div>`;
+  ` : `<div style="font-size:13px;color:#374151;">No Reading tests logged yet. Click <strong>+ Log Listening / Reading Test</strong> above after completing a practice test.</div>`;
 
   renderWeaknessBars();
 }
@@ -1392,7 +1346,7 @@ function renderWeaknessBars() {
       <div class="mistake-header"><span>${esc(item.type)} ${i === 1 ? '<span class="improving-badge">↓ Improving</span>' : ''}</span><span style="color:var(--brand-red);font-weight:700;">${item.pct}% (${item.avgPerTest}/test)</span></div>
       <div class="progress-track"><div class="progress-fill-red" style="width:${Math.max(8, item.pct)}%;"></div></div>
     </div>
-  `).join("") : `<p style="color:var(--muted);font-size:13.5px;">No mistakes recorded for this filter yet.</p>`;
+  `).join("") : `<div class="empty-state" style="padding:20px;">No mistakes recorded yet.</div>`;
 
   const grpList = computeWeaknessList(null, grpWeakFilter);
   document.getElementById("groupWeakestList").innerHTML = grpList.length ? grpList.map(item => `
@@ -1400,48 +1354,76 @@ function renderWeaknessBars() {
       <div class="mistake-header"><span>${esc(item.type)}</span><span style="color:var(--amber);font-weight:700;">${item.pct}% (${item.count})</span></div>
       <div class="progress-track"><div class="progress-fill-amber" style="width:${Math.max(8, item.pct)}%;"></div></div>
     </div>
-  `).join("") : `<p style="color:var(--muted);font-size:13.5px;">No group data available yet.</p>`;
+  `).join("") : `<div class="empty-state" style="padding:20px;">No group mistake data yet.</div>`;
+}
+
+function computeGroupBenchmarkStats() {
+  const allLatest = appData.mockBenchmarks
+    .map(b => (b.history && b.history.length ? b.history[b.history.length - 1] : null))
+    .filter(Boolean);
+
+  if (!allLatest.length) {
+    return {
+      avg: [0, 0, 0, 0, 0],
+      high: [0, 0, 0, 0, 0]
+    };
+  }
+
+  const keys = ["listening", "reading", "writing", "speaking", "overall"];
+  const avg = keys.map(k => {
+    const sum = allLatest.reduce((acc, item) => acc + Number(item[k] || 0), 0);
+    return Math.round((sum / allLatest.length) * 10) / 10;
+  });
+  const high = keys.map(k => Math.max(...allLatest.map(item => Number(item[k] || 0))));
+  return { avg, high };
 }
 
 function renderCharts() {
   if (typeof Chart === "undefined") return;
   const benchObj = appData.mockBenchmarks.find(b => b.studentId === currentUser.id);
   const hist = benchObj ? benchObj.history : [];
+  const latest = hist.length ? hist[hist.length - 1] : null;
+
+  const latestLabel = latest ? `Your latest mock test: ${Number(latest.overall).toFixed(1)} (${latest.label})` : "Your latest mock test: 0.0 (no mock test recorded yet)";
+  document.getElementById("trajSubText").textContent = latestLabel;
+  document.getElementById("benchSubText").textContent = latestLabel;
 
   const trajCtx = document.getElementById("trajectoryChart");
   if (trajCtx) {
     if (trajChartInstance) trajChartInstance.destroy();
+    const chartLabels = hist.length ? hist.map(h => h.label) : ["Latest Mock (0.0)"];
     trajChartInstance = new Chart(trajCtx, {
       type: "line",
       data: {
-        labels: hist.length ? hist.map(h => h.label) : ["No Mock Recorded"],
+        labels: chartLabels,
         datasets: [
-          { label: "Overall (Mock)", data: hist.map(h => h.overall), borderColor: "#111827", backgroundColor: "#111827", tension: 0.3, borderWidth: 2.5 },
-          { label: "Listening", data: hist.map(h => h.listening), borderColor: "#1d4ed8", backgroundColor: "#1d4ed8", tension: 0.3, borderWidth: 2 },
-          { label: "Reading", data: hist.map(h => h.reading), borderColor: "#16a34a", backgroundColor: "#16a34a", tension: 0.3, borderWidth: 2 },
-          { label: "Writing", data: hist.map(h => h.writing), borderColor: "#d97706", backgroundColor: "#d97706", tension: 0.3, borderWidth: 2 },
-          { label: "Speaking", data: hist.map(h => h.speaking), borderColor: "#dc2626", backgroundColor: "#dc2626", tension: 0.3, borderWidth: 2 }
+          { label: "Overall (Mock)", data: hist.length ? hist.map(h => h.overall) : [0], borderColor: "#111827", backgroundColor: "#111827", tension: 0.3, borderWidth: 2.5 },
+          { label: "Listening", data: hist.length ? hist.map(h => h.listening) : [0], borderColor: "#1d4ed8", backgroundColor: "#1d4ed8", tension: 0.3, borderWidth: 2 },
+          { label: "Reading", data: hist.length ? hist.map(h => h.reading) : [0], borderColor: "#16a34a", backgroundColor: "#16a34a", tension: 0.3, borderWidth: 2 },
+          { label: "Writing", data: hist.length ? hist.map(h => h.writing) : [0], borderColor: "#d97706", backgroundColor: "#d97706", tension: 0.3, borderWidth: 2 },
+          { label: "Speaking", data: hist.length ? hist.map(h => h.speaking) : [0], borderColor: "#dc2626", backgroundColor: "#dc2626", tension: 0.3, borderWidth: 2 }
         ]
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 4.0, max: 9.0, ticks: { stepSize: 0.5 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 9.0, ticks: { stepSize: 1.0 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
     });
   }
 
   const benchCtx = document.getElementById("benchmarkChart");
   if (benchCtx) {
     if (benchChartInstance) benchChartInstance.destroy();
-    const latest = hist.length ? hist[hist.length - 1] : { listening: 0, reading: 0, writing: 0, speaking: 0, overall: 0 };
+    const stuBars = latest ? [latest.listening, latest.reading, latest.writing, latest.speaking, latest.overall] : [0, 0, 0, 0, 0];
+    const grpStats = computeGroupBenchmarkStats();
     benchChartInstance = new Chart(benchCtx, {
       type: "bar",
       data: {
         labels: ["Listening", "Reading", "Writing", "Speaking", "Overall"],
         datasets: [
-          { label: "You (Latest Mock)", data: [latest.listening, latest.reading, latest.writing, latest.speaking, latest.overall], backgroundColor: "#1d4ed8", borderRadius: 6 },
-          { label: "Mrs Average", data: [5.5, 5.4, 5.2, 5.6, 5.4], backgroundColor: "#94a3b8", borderRadius: 6 },
-          { label: "Mrs Highest", data: [7.5, 7.0, 6.5, 7.0, 7.0], backgroundColor: "#16a34a", borderRadius: 6 }
+          { label: "You (Latest Mock)", data: stuBars, backgroundColor: "#1d4ed8", borderRadius: 6 },
+          { label: "Mrs Average", data: grpStats.avg, backgroundColor: "#94a3b8", borderRadius: 6 },
+          { label: "Mrs Highest", data: grpStats.high, backgroundColor: "#16a34a", borderRadius: 6 }
         ]
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 4.0, max: 9.0, ticks: { stepSize: 0.5 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 9.0, ticks: { stepSize: 1.0 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
     });
   }
 }
@@ -1485,8 +1467,15 @@ async function submitStandaloneTestLog(e) {
 function setResFilter(f, btn) { resFilter = f; document.querySelectorAll("#resFilters .filter-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderResources(); }
 
 function renderResources() {
+  const grid = document.getElementById("resourcesGrid");
   const filtered = appData.resources.filter(r => resFilter === "All" || r.skill === resFilter);
-  document.getElementById("resourcesGrid").innerHTML = filtered.map(r => `
+  if (!filtered.length) {
+    grid.className = "";
+    grid.innerHTML = `<div class="empty-state">No practice resources uploaded yet.</div>`;
+    return;
+  }
+  grid.className = "grid-2";
+  grid.innerHTML = filtered.map(r => `
     <div style="border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
       <div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="skill-tag ${esc(r.skill.toUpperCase())}">${esc(r.skill)}</span><span style="font-size:12px;color:var(--muted);font-weight:600;">${esc(r.tag)}</span></div>
