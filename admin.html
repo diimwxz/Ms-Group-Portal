@@ -183,11 +183,11 @@
       <section id="atab-analytics" class="hidden">
         <div class="card">
           <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;">Record Official Mock Exam Bands</h2>
-          <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Students who have not taken a mock test yet automatically show <strong>0.0</strong> on their portal until you record their bands here.</p>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">The 13 students from your Mock Exam #1 table are loaded below. The 3 students who did not take the test (<strong>Myrzaly Safura</strong>, <strong>Shakhizindra Amira</strong>, <strong>Azhimukan Aruzhan</strong>) display <strong>0.0</strong> until recorded here.</p>
           <form onsubmit="addMockScore(event)">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;">
               <div><label class="form-label">Student</label><select id="mkStudentSelect" class="form-control"></select></div>
-              <div><label class="form-label">Exam Label</label><input id="mkLabel" class="form-control" placeholder="e.g., Mock #1" required /></div>
+              <div><label class="form-label">Exam Label</label><input id="mkLabel" class="form-control" placeholder="e.g., Mock Exam #2" required /></div>
               <div><label class="form-label">Listening</label><input id="mkL" type="number" step="0.5" min="0" max="9" value="6.0" class="form-control" required /></div>
               <div><label class="form-label">Reading</label><input id="mkR" type="number" step="0.5" min="0" max="9" value="6.0" class="form-control" required /></div>
               <div><label class="form-label">Writing</label><input id="mkW" type="number" step="0.5" min="0" max="9" value="5.5" class="form-control" required /></div>
@@ -212,7 +212,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
               <h2 style="font-size:20px;font-weight:800;">Mrs Group — Student Account Credentials</h2>
-              <p style="font-size:13.5px;color:var(--muted);">Official login IDs, passwords, and latest mock band scores (<strong>0.0</strong> if not taken yet).</p>
+              <p style="font-size:13.5px;color:var(--muted);">Official login IDs, passwords, and latest mock band scores (<strong>0.0</strong> for those not listed in Mock Exam #1).</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="btn-outline" onclick="printCredentialsSheet()">🖨 Print Credentials Sheet</button>
@@ -317,7 +317,7 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button class="btn-primary" onclick="saveFirebaseConfig()">Save &amp; Test Connection</button>
             <button class="btn-outline" onclick="exportBackupJson()">Download JSON Backup</button>
-            <button class="btn-red" onclick="resetPortalKeepStudents()">Reset All Data (Keep 16 Students)</button>
+            <button class="btn-red" onclick="resetPortalKeepStudents()">Reset Homework &amp; Announcements (Keep Students &amp; Mock #1)</button>
           </div>
         </div>
       </section>
@@ -327,7 +327,7 @@
 <script>
 
 const DEFAULT_FIREBASE_URL = "https://mrs-group-portal-7df82-default-rtdb.asia-southeast1.firebasedatabase.app";
-const STORAGE_KEY = "mrs_ielts_hub_v3";
+const STORAGE_KEY = "mrs_ielts_hub_v4";
 const FB_URL_KEY = "mrs_ielts_fb_url";
 
 const DEFAULT_STUDENTS = [
@@ -413,6 +413,191 @@ const DEFAULT_STUDENTS = [
   }
 ];
 
+const DEFAULT_MOCK_BENCHMARKS = [
+  {
+    "studentId": "ST-114",
+    "studentName": "Atabek Nursaya",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 3.0,
+        "reading": 3.5,
+        "speaking": 4.5,
+        "writing": 4.0,
+        "overall": 4.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-113",
+    "studentName": "Baurzhan Zhansaya",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.0,
+        "reading": 3.0,
+        "speaking": 5.0,
+        "writing": 4.0,
+        "overall": 4.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-105",
+    "studentName": "Khapan Talshyn",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.5,
+        "reading": 4.0,
+        "speaking": 5.0,
+        "writing": 3.0,
+        "overall": 4.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-108",
+    "studentName": "Mukhankyzy Aily",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 5.0,
+        "reading": 4.5,
+        "speaking": 5.0,
+        "writing": 4.0,
+        "overall": 4.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-102",
+    "studentName": "Akylbek Amina",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.0,
+        "reading": 4.5,
+        "speaking": 4.5,
+        "writing": 4.0,
+        "overall": 4.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-109",
+    "studentName": "Nurzhigit Adiya",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 5.5,
+        "reading": 5.5,
+        "speaking": 5.0,
+        "writing": 5.0,
+        "overall": 5.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-110",
+    "studentName": "Omir Aida",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.5,
+        "reading": 4.5,
+        "speaking": 5.5,
+        "writing": 4.0,
+        "overall": 4.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-101",
+    "studentName": "Aidar Zhasmin",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 6.0,
+        "reading": 5.5,
+        "speaking": 6.0,
+        "writing": 5.5,
+        "overall": 6.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-107",
+    "studentName": "Makhan Aigerim",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 5.0,
+        "reading": 5.0,
+        "speaking": 5.5,
+        "writing": 5.5,
+        "overall": 5.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-103",
+    "studentName": "Amangeldi Rayana",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.5,
+        "reading": 3.0,
+        "speaking": 5.5,
+        "writing": 3.0,
+        "overall": 4.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-112",
+    "studentName": "Tuba Yasmin",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.5,
+        "reading": 2.5,
+        "speaking": 5.0,
+        "writing": 4.0,
+        "overall": 4.0
+      }
+    ]
+  },
+  {
+    "studentId": "ST-106",
+    "studentName": "Kholmukhanbet Nurmukhammed",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 4.5,
+        "reading": 4.5,
+        "speaking": 4.0,
+        "writing": 4.0,
+        "overall": 4.5
+      }
+    ]
+  },
+  {
+    "studentId": "ST-104",
+    "studentName": "Asylkhan Aizere",
+    "history": [
+      {
+        "label": "Mock Exam #1",
+        "listening": 6.0,
+        "reading": 5.5,
+        "speaking": 6.0,
+        "writing": 5.5,
+        "overall": 6.0
+      }
+    ]
+  }
+];
+
 function getFirebaseUrl() {
   return (localStorage.getItem(FB_URL_KEY) || DEFAULT_FIREBASE_URL || "").trim().replace(/\/+$/, "");
 }
@@ -490,7 +675,7 @@ function getDefaultData() {
     assignments: [],
     submissions: [],
     testLogs: [],
-    mockBenchmarks: [],
+    mockBenchmarks: JSON.parse(JSON.stringify(DEFAULT_MOCK_BENCHMARKS)),
     ankiCards: [],
     extras: [],
     resources: []
@@ -539,13 +724,13 @@ async function syncFromCloud() {
   const fb = getFirebaseUrl();
   if (!fb) return { data: loadLocalData(), synced: false };
   try {
-    const res = await fetch(`${fb}/mrs_ielts_hub_v3.json?t=${Date.now()}`);
+    const res = await fetch(`${fb}/mrs_ielts_hub_v4.json?t=${Date.now()}`);
     if (!res.ok) throw new Error("Fetch failed");
     const cloudData = await res.json();
     if (cloudData === null) {
-      const local = loadLocalData();
-      await pushToCloud(local);
-      return { data: local, synced: true };
+      const def = getDefaultData();
+      await pushToCloud(def);
+      return { data: def, synced: true };
     }
     const merged = normalizeData(cloudData);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
@@ -560,7 +745,7 @@ async function pushToCloud(data) {
   const fb = getFirebaseUrl();
   if (!fb) return false;
   try {
-    const res = await fetch(`${fb}/mrs_ielts_hub_v3.json`, {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v4.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -583,12 +768,12 @@ window.addEventListener("DOMContentLoaded", () => {
   const dlInput = document.getElementById("newAsgDeadline");
   if (dlInput) dlInput.value = localIso;
 
-  if (sessionStorage.getItem("mrs_admin_unlocked_v3") === "1") showAdminShell();
+  if (sessionStorage.getItem("mrs_admin_unlocked_v4") === "1") showAdminShell();
 });
 
 function unlockAdmin() {
   if (document.getElementById("passcodeInput").value.trim() === ADMIN_PASSCODE) {
-    sessionStorage.setItem("mrs_admin_unlocked_v3", "1");
+    sessionStorage.setItem("mrs_admin_unlocked_v4", "1");
     showAdminShell();
   } else {
     alert("Incorrect passcode.");
@@ -596,7 +781,7 @@ function unlockAdmin() {
 }
 
 function lockAdmin() {
-  sessionStorage.removeItem("mrs_admin_unlocked_v3");
+  sessionStorage.removeItem("mrs_admin_unlocked_v4");
   document.getElementById("adminShell").classList.add("hidden");
   document.getElementById("lockScreen").classList.remove("hidden");
 }
@@ -799,7 +984,7 @@ function renderAdminMockHistory() {
       <div style="font-weight:700;margin-bottom:6px;">${esc(stu.studentName)} (${esc(stu.studentId)})</div>
       ${stu.history.map((h, idx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:6px 0;border-top:1px solid #f1f5f9;">
-          <span><strong>${esc(h.label)}</strong> — L: ${h.listening} | R: ${h.reading} | W: ${h.writing} | S: ${h.speaking} → <strong>Overall: ${Number(h.overall).toFixed(1)}</strong></span>
+          <span><strong>${esc(h.label)}</strong> — Listening: ${Number(h.listening).toFixed(1)} | Reading: ${Number(h.reading).toFixed(1)} | Speaking: ${Number(h.speaking).toFixed(1)} | Writing: ${Number(h.writing).toFixed(1)} → <strong>Overall: ${Number(h.overall).toFixed(1)}</strong></span>
           <button class="btn-outline" style="padding:3px 8px;font-size:11.5px;" onclick="deleteMockEntry('${esc(stu.studentId)}', ${idx})">Delete</button>
         </div>
       `).join("")}
@@ -939,7 +1124,7 @@ async function addNewStudent(e) {
 
 async function pushAllStudentsToCloud() {
   const ok = await pushToCloud(adminData);
-  alert(ok ? "All student accounts synced to Firebase!" : "Saved locally.");
+  alert(ok ? "All student accounts & Mock Exam #1 scores synced to Firebase!" : "Saved locally.");
 }
 
 function printCredentialsSheet() {
@@ -1062,13 +1247,13 @@ async function saveFirebaseConfig() {
 }
 
 async function resetPortalKeepStudents() {
-  if (!confirm("Clear all assignments, announcements, submissions, and test logs while keeping your 16 students and their passwords?")) return;
+  if (!confirm("Clear all assignments, announcements, submissions, and test logs while keeping your 16 students and Mock Exam #1 scores?")) return;
   const currentStudents = adminData.students || JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
   adminData = getDefaultData();
   adminData.students = currentStudents;
   await pushToCloud(adminData);
   renderAllAdmin();
-  alert("All homework, announcements, and test logs cleared!");
+  alert("Homework, announcements, and test logs cleared!");
 }
 
 function exportBackupJson() {
