@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mrs — IELTS Admin Console</title>
+  <style>
+    :root { --bg: #f4f6fa; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --primary: #1d4ed8; --brand-red: #dc2626; --green: #16a34a; --shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .topbar { background: #111827; color: #fff; position: sticky; top: 0; z-index: 40; }
+    .topbar-inner { max-width: 1260px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand-emblem { width: 38px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+    .nav-bar { max-width: 1260px; margin: 0 auto; padding: 0 20px; display: flex; gap: 22px; overflow-x: auto; border-top: 1px solid rgba(255,255,255,0.1); }
+    .nav-tab { padding: 12px 2px; font-size: 13.5px; font-weight: 600; color: #9ca3af; background: none; border: none; border-bottom: 2.5px solid transparent; cursor: pointer; white-space: nowrap; }
+    .nav-tab.active { color: #fff; border-bottom-color: #60a5fa; }
+
+    .container { max-width: 1260px; margin: 24px auto; padding: 0 20px 60px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-red { background: var(--brand-red); color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #374151; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    .form-control { width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 14px; }
+
+    .sub-card { border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; background: #fff; }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-block; }
+    .badge-pending { background: #dbeafe; color: #1d4ed8; }
+    .badge-verified { background: #dcfce7; color: #15803d; }
+    .badge-late { background: #fee2e2; color: #b91c1c; }
+
+    table.cred-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.cred-table th { text-align: left; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid var(--border); color: #475569; font-weight: 700; }
+    table.cred-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+    .pass-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #eff6ff; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+
+    .lock-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .lock-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 400px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen" class="lock-wrap">
+    <div class="lock-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div class="brand-emblem">MRS</div>
+        <div>
+          <div style="font-weight:800;font-size:18px;">Mrs — Admin Console</div>
+          <div style="font-size:12.5px;color:var(--muted);">IELTS Teacher Control Panel</div>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:#4b5563;margin-bottom:16px;">Enter your teacher passcode to review student homework uploads, manage student IDs &amp; passwords, post announcements, and inspect section mistakes.</p>
+      <div class="form-group">
+        <label class="form-label">Teacher Passcode (Default: 2026)</label>
+        <input id="passcodeInput" type="password" class="form-control" placeholder="Enter passcode" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+      </div>
+      <button class="btn-primary" style="width:100%;padding:11px;" onclick="unlockAdmin()">Unlock Admin Console</button>
+      <div style="margin-top:14px;text-align:center;font-size:12px;">
+        <a href="index.html" style="color:var(--primary);font-weight:600;text-decoration:none;">← Back to Mrs Student Hub</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="brand-emblem">MRS</div>
+          <div>
+            <span style="font-weight:800;font-size:17px;">Mrs</span>
+            <span style="color:#9ca3af;margin:0 8px;">|</span>
+            <span style="color:#93c5fd;font-weight:600;">IELTS Admin Console</span>
+          </div>
+          <span id="adminSyncBadge" class="badge badge-pending" style="margin-left:8px;">Connecting...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <a href="index.html" target="_blank" class="btn-outline" style="text-decoration:none;">Open Student Front ↗</a>
+          <button class="btn-outline" onclick="refreshAdmin()">↻ Sync Now</button>
+          <button class="btn-outline" onclick="lockAdmin()">Lock</button>
+        </div>
+      </div>
+      <nav class="nav-bar">
+        <button class="nav-tab active" data-tab="submissions" onclick="switchAdminTab('submissions')">Homework Submissions (<span id="pendingCount">0</span>)</button>
+        <button class="nav-tab" data-tab="assignments" onclick="switchAdminTab('assignments')">Assignments &amp; Deadlines</button>
+        <button class="nav-tab" data-tab="announcements" onclick="switchAdminTab('announcements')">Announcements</button>
+        <button class="nav-tab" data-tab="analytics" onclick="switchAdminTab('analytics')">Section Mistake Analytics</button>
+        <button class="nav-tab" data-tab="students" onclick="switchAdminTab('students')">Students &amp; Passwords (16)</button>
+        <button class="nav-tab" data-tab="content" onclick="switchAdminTab('content')">Anki, Extras &amp; Resources</button>
+        <button class="nav-tab" data-tab="sync" onclick="switchAdminTab('sync')">Cloud Sync</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: HOMEWORK SUBMISSIONS -->
+      <section id="atab-submissions">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:20px;font-weight:800;">Student Homework Submissions</h2>
+              <p style="font-size:13.5px;color:var(--muted);">Review uploaded workbook photos, screenshots, and essays. Assign Band scores and personalized feedback.</p>
+            </div>
+            <select id="subStatusFilter" class="form-control" style="width:auto;" onchange="renderAdminSubmissions()">
+              <option value="ALL">All Submissions</option>
+              <option value="Submitted">Needs Grading (Submitted)</option>
+              <option value="Verified">Verified &amp; Graded</option>
+            </select>
+          </div>
+          <div id="adminSubmissionsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ASSIGNMENTS & DEADLINES -->
+      <section id="atab-assignments" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Create New Homework Assignment</h2>
+            <form onsubmit="createAssignment(event)">
+              <div class="form-group">
+                <label class="form-label">Category / Skill</label>
+                <select id="newAsgSkill" class="form-control">
+                  <option value="LISTENING">LISTENING</option>
+                  <option value="READING">READING</option>
+                  <option value="WRITING">WRITING</option>
+                  <option value="SPEAKING">SPEAKING</option>
+                  <option value="GRAMMAR">GRAMMAR</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Assignment Title</label><input id="newAsgTitle" class="form-control" required placeholder="e.g., Complete Sections 59-62" /></div>
+              <div class="form-group"><label class="form-label">Instructions</label><textarea id="newAsgDesc" rows="4" class="form-control" required placeholder="Complete Exercises..."></textarea></div>
+              <div class="form-group">
+                <label class="form-label">Attach Reference Image / Exercise Screenshot (Optional)</label>
+                <input type="file" id="newAsgImgInput" accept="image/*" class="form-control" onchange="previewAsgInstructionImg(event)" />
+                <img id="newAsgImgPreview" class="hidden" style="max-height:140px;margin-top:8px;border-radius:8px;border:1px solid var(--border);" />
+              </div>
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label">Deadline Date &amp; Time</label><input id="newAsgDeadline" type="datetime-local" class="form-control" required /></div>
+                <div class="form-group">
+                  <label class="form-label">Assign To</label>
+                  <select id="newAsgTarget" class="form-control"></select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary">Publish Assignment</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Active Assignments &amp; Deadlines</h2>
+            <div id="adminAssignmentsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANNOUNCEMENTS -->
+      <section id="atab-announcements" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Post New Announcement</h2>
+            <form onsubmit="createAnnouncement(event)">
+              <div class="grid-2" style="gap:10px;">
+                <div class="form-group"><label class="form-label">Tag</label><select id="annTag" class="form-control"><option value="MOCK EXAM">MOCK EXAM</option><option value="HOMEWORK NOTICE">HOMEWORK NOTICE</option><option value="STUDY TIP">STUDY TIP</option><option value="SCHEDULE">SCHEDULE</option></select></div>
+                <div class="form-group"><label class="form-label">Pin to Top?</label><select id="annPinned" class="form-control"><option value="true">Yes — Pinned</option><option value="false">No — Standard</option></select></div>
+              </div>
+              <div class="form-group"><label class="form-label">Title</label><input id="annTitle" class="form-control" required placeholder="e.g., Saturday IELTS Mock Test Notice" /></div>
+              <div class="form-group"><label class="form-label">Message</label><textarea id="annBody" rows="4" class="form-control" required placeholder="Write announcement for Mrs students..."></textarea></div>
+              <button type="submit" class="btn-primary">Post Announcement</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Published Announcements</h2>
+            <div id="adminAnnouncementsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SECTION MISTAKE ANALYTICS & MOCK BANDS -->
+      <section id="atab-analytics" class="hidden">
+        <div class="card">
+          <h2 style="font-size:19px;font-weight:800;margin-bottom:4px;">Mrs Student Listening &amp; Reading Mistake Diagnostics</h2>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Inspect each student's section mistake totals, #1 weakest question type, and recommended study focus.</p>
+          <div id="adminStudentAnalytics"></div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Record Mock Exam Bands (Updates Student Trajectory Chart)</h2>
+          <form onsubmit="addMockScore(event)">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;">
+              <div><label class="form-label">Student</label><select id="mkStudentSelect" class="form-control"></select></div>
+              <div><label class="form-label">Exam Label</label><input id="mkLabel" class="form-control" placeholder="Dec Mock" required /></div>
+              <div><label class="form-label">Listening</label><input id="mkL" type="number" step="0.5" min="1" max="9" value="7.0" class="form-control" required /></div>
+              <div><label class="form-label">Reading</label><input id="mkR" type="number" step="0.5" min="1" max="9" value="6.5" class="form-control" required /></div>
+              <div><label class="form-label">Writing</label><input id="mkW" type="number" step="0.5" min="1" max="9" value="6.0" class="form-control" required /></div>
+              <div><label class="form-label">Speaking</label><input id="mkS" type="number" step="0.5" min="1" max="9" value="6.5" class="form-control" required /></div>
+            </div>
+            <button type="submit" class="btn-primary">Save Mock Exam Bands</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: STUDENTS & PASSWORDS -->
+      <section id="atab-students" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:20px;font-weight:800;">Mrs Group — Student Account Credentials</h2>
+              <p style="font-size:13.5px;color:var(--muted);">Official login IDs and passwords for all registered students. Students can change their own password anytime inside their portal.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-outline" onclick="printCredentialsSheet()">🖨 Print Credentials Sheet</button>
+              <button class="btn-primary" onclick="pushAllStudentsToCloud()">Sync Roster to Cloud</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;margin-bottom:20px;">
+            <table class="cred-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Full Name</th>
+                  <th>Current Password</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:10px;">Add New Student to Mrs Group</h3>
+            <form onsubmit="addNewStudent(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+              <div>
+                <label class="form-label">Student ID</label>
+                <input id="newStuId" class="form-control" placeholder="ST-117" required style="width:130px;" />
+              </div>
+              <div style="flex:1;min-width:200px;">
+                <label class="form-label">Full Name</label>
+                <input id="newStuName" class="form-control" placeholder="Surname Name" required />
+              </div>
+              <div>
+                <label class="form-label">Default Password</label>
+                <input id="newStuPass" class="form-control" value="ielts2026" required style="width:150px;" />
+              </div>
+              <button type="submit" class="btn-primary">Add Student</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ANKI, EXTRAS & RESOURCES -->
+      <section id="atab-content" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Add Daily Anki Flashcard</h2>
+            <form onsubmit="addAnkiCard(event)">
+              <div class="form-group"><label class="form-label">Category</label><input id="ankiCat" class="form-control" value="Writing Hedging" required /></div>
+              <div class="form-group"><label class="form-label">Front (Word / Phrase)</label><input id="ankiFront" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Back (Definition &amp; Example)</label><textarea id="ankiBack" rows="3" class="form-control" required></textarea></div>
+              <button type="submit" class="btn-primary">Add to Daily Anki</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Assign Punishment / Extra Drill</h2>
+            <form onsubmit="assignExtra(event)">
+              <div class="form-group"><label class="form-label">Select Student</label><select id="exStudentSelect" class="form-control"></select></div>
+              <div class="form-group"><label class="form-label">Extra Task Title</label><input id="exTitle" class="form-control" required /></div>
+              <div class="form-group"><label class="form-label">Reason</label><input id="exReason" class="form-control" required /></div>
+              <button type="submit" class="btn-red">Assign Extra Task</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:18px;font-weight:800;margin-bottom:12px;">Add Practice Resource</h2>
+          <form onsubmit="addResource(event)">
+            <div class="grid-2" style="gap:10px;">
+              <div class="form-group">
+                <label class="form-label">Skill</label>
+                <select id="resSkill" class="form-control">
+                  <option value="Listening">Listening</option>
+                  <option value="Reading">Reading</option>
+                  <option value="Writing">Writing</option>
+                  <option value="Speaking">Speaking</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Resource Title</label><input id="resTitle" class="form-control" required /></div>
+            </div>
+            <div class="form-group"><label class="form-label">Description</label><input id="resDesc" class="form-control" required /></div>
+            <div class="form-group"><label class="form-label">URL / Link</label><input id="resLink" class="form-control" required placeholder="https://..." /></div>
+            <button type="submit" class="btn-primary">Publish Resource</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 7: CLOUD SYNC -->
+      <section id="atab-sync" class="hidden">
+        <div class="card">
+          <h2 style="font-size:19px;font-weight:800;margin-bottom:6px;">Firebase Live Cloud Sync (Connected)</h2>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;">Your Mrs Group Portal database URL is pre-configured so student homework uploads, password updates, and teacher feedback sync automatically across devices.</p>
+          <div class="form-group">
+            <label class="form-label">Active Firebase Realtime Database URL</label>
+            <input id="fbUrlInput" class="form-control" />
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="saveFirebaseConfig()">Save &amp; Test Connection</button>
+            <button class="btn-outline" onclick="exportBackupJson()">Download JSON Backup</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+
+const DEFAULT_FIREBASE_URL = "https://mrs-group-portal-7df82-default-rtdb.asia-southeast1.firebasedatabase.app";
+const STORAGE_KEY = "mrs_ielts_hub_v2";
+const FB_URL_KEY = "mrs_ielts_fb_url";
+
+const DEFAULT_STUDENTS = [
+  {
+    "id": "ST-101",
+    "name": "Aidar Zhasmin",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-102",
+    "name": "Akylbek Amina",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-103",
+    "name": "Amangeldi Rayana",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-104",
+    "name": "Asylkhan Aizere",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-105",
+    "name": "Khapan Talshyn",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-106",
+    "name": "Kholmukhanbet Nurmukhammed",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-107",
+    "name": "Makhan Aigerim",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-108",
+    "name": "Mukhankyzy Aily",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-109",
+    "name": "Nurzhigit Adiya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-110",
+    "name": "Omir Aida",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-111",
+    "name": "Myrzaly Safura",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-112",
+    "name": "Tuba Yasmin",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-113",
+    "name": "Baurzhan Zhansaya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-114",
+    "name": "Atabek Nursaya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-115",
+    "name": "Shakhizindra Amira",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-116",
+    "name": "Azhimukan Aruzhan",
+    "password": "ielts2026"
+  }
+];
+
+function getFirebaseUrl() {
+  return (localStorage.getItem(FB_URL_KEY) || DEFAULT_FIREBASE_URL || "").trim().replace(/\/+$/, "");
+}
+
+function setFirebaseUrl(url) {
+  localStorage.setItem(FB_URL_KEY, (url || "").trim().replace(/\/+$/, ""));
+}
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toArray(val, fallback) {
+  if (val === undefined || val === null) return fallback;
+  if (Array.isArray(val)) return val.filter(Boolean);
+  if (typeof val === "object") return Object.values(val).filter(Boolean);
+  return fallback;
+}
+
+const QUESTION_SUGGESTIONS = {
+  "Listening: Multiple Choice": {
+    strategy: "Read the stem first and underline keywords before the audio starts. Watch out for distractors ('I thought about X, but actually Y is better')—wait until the speaker finishes the entire thought before locking your answer."
+  },
+  "Listening: Matching": {
+    strategy: "The numbered questions follow exact audio order, while the lettered box options are paraphrased. Quickly write synonyms beside the box options during the 30-second prep time."
+  },
+  "Listening: Form / Note / Table / Summary": {
+    strategy: "Check the word limit (e.g., ONE WORD AND/OR A NUMBER) and predict the part of speech (noun, plural, price, date) before listening. In Section 4, listen for signpost words ('Firstly', 'Turning to', 'As a result')."
+  },
+  "Listening: Map / Plan / Diagram Labelling": {
+    strategy: "Locate the 'You are here' starting point immediately and trace the speaker's path using spatial prepositions ('opposite', 'just past', 'in the far corner')."
+  },
+  "Listening: Sentence / Short-Answer Completion": {
+    strategy: "Read around the gap to ensure your captured word fits grammatically (singular vs. plural, verb tense) and never exceed the stated word limit."
+  },
+  "Reading: True / False / Not Given": {
+    strategy: "Answers appear in strict text order. Focus on qualifying words ('all', 'mainly', 'rarely', 'only'). Choose FALSE only if the passage directly contradicts the statement; choose NOT GIVEN if the text is silent on that claim."
+  },
+  "Reading: Yes / No / Not Given": {
+    strategy: "Distinguish between facts cited by the author and the author's own opinion. Look for attitude markers ('unfortunately', 'convincingly', 'it is doubtful that')."
+  },
+  "Reading: Matching Headings": {
+    strategy: "Read the paragraph BEFORE looking at the headings list so you aren't tricked by single-word traps. Summarize the paragraph's main idea in 4–5 words using the topic sentence and any 'However/Yet' contrast."
+  },
+  "Reading: Multiple Choice": {
+    strategy: "Locate the target paragraph using proper nouns/keywords, read the full paragraph carefully, and eliminate options that are too extreme, reversed, or not mentioned."
+  },
+  "Reading: Matching Information / Features": {
+    strategy: "Questions are NOT in passage order—do this question set LAST for that passage, after completing ordered questions (like T/F/NG or gap-fill) so you already know every paragraph's layout."
+  },
+  "Reading: Sentence / Summary Completion": {
+    strategy: "Identify the exact 1–2 paragraphs summarized, predict the missing word class (noun/adjective/verb), and check that the word from the text fits the summary's grammar."
+  },
+  "Reading: Short-Answer Questions": {
+    strategy: "Underline question words ('How many', 'Which material', 'What caused') and copy exact words from the passage within the stated word limit."
+  }
+};
+
+function rawScoreToBand(correctOutOf40) {
+  const s = Math.max(0, Math.min(40, Number(correctOutOf40) || 0));
+  if (s >= 39) return 9.0; if (s >= 37) return 8.5; if (s >= 35) return 8.0;
+  if (s >= 33) return 7.5; if (s >= 30) return 7.0; if (s >= 27) return 6.5;
+  if (s >= 23) return 6.0; if (s >= 19) return 5.5; if (s >= 15) return 5.0;
+  if (s >= 13) return 4.5; if (s >= 10) return 4.0; return 3.5;
+}
+
+function getDefaultData() {
+  const now = new Date();
+  const plusDays = (d) => { const dt = new Date(now.getTime() + d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
+  const minusDays = (d) => { const dt = new Date(now.getTime() - d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
+
+  return {
+    students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+    announcements: [
+      { id: "ann-1", tag: "MOCK EXAM", pinned: true, title: "Mrs Full IELTS Mock Exam — Saturday at 10:00 AM", body: "All Mrs group students must arrive 15 minutes early with a pencil, eraser, and Student ID. Listening audio will be played via speaker—no late entry once Section 1 starts.", createdAt: minusDays(1) },
+      { id: "ann-2", tag: "HOMEWORK NOTICE", pinned: false, title: "Upload Completed Workbook Pages & Section Mistakes", body: "Open your assignment, upload clear photos of your completed pages, and enter your Listening/Reading mistakes per section so your personalized study plan updates automatically.", createdAt: minusDays(2) },
+      { id: "ann-3", tag: "STUDY TIP", pinned: false, title: "Writing Task 2 Focus: Academic Hedging for Band 7+", body: "Use natural hedging collocations from Daily Anki: 'tend to', 'is likely to', 'may inadvertently lead to', and 'can exacerbate'.", createdAt: minusDays(4) }
+    ],
+    assignments: [
+      { id: "asg-1", skill: "GRAMMAR", title: "Complete Sections 59-62", description: "Complete Exercises:\n59  prefer and would rather\n60  Preposition (in/for/about etc.) + -ing\n61  be/get used to ... (I'm used to ...)\n62  Verb + preposition + -ing (succeed in -ing / insist on -ing etc.)", instructionImage: "", deadline: plusDays(2), targetStudent: "ALL" },
+      { id: "asg-2", skill: "LISTENING", title: "3x LISTENING Test Set(s) + Section Mistake Log", description: "Complete 3 Listening tests under exam timing. Upload your result screenshot and enter your mistakes per section & question type.", instructionImage: "", deadline: plusDays(3), targetStudent: "ALL" },
+      { id: "asg-3", skill: "READING", title: "Academic Reading Set #4 (Passages 1–3) + Error Analysis", description: "Complete 40 questions in 60 minutes. Log mistakes for Passage 1, 2, and 3 and tag which question types caused errors.", instructionImage: "", deadline: plusDays(4), targetStudent: "ALL" },
+      { id: "asg-4", skill: "WRITING", title: "Causes/Problems and Solutions Essay (Homework 1)", description: "Write at least 260 words using 3 academic hedging structures. Paste your essay or upload clear workbook photos.", instructionImage: "", deadline: plusDays(5), targetStudent: "ALL" }
+    ],
+    submissions: [],
+    testLogs: [
+      { id: "tst-1", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Listening", testName: "October Mock", date: "2026-10-20", sections: { s1: 1, s2: 2, s3: 5, s4: 3 }, totalMistakes: 11, band: 6.5, questionMistakes: { "Listening: Multiple Choice": 5, "Listening: Matching": 4, "Listening: Form / Note / Table / Summary": 2 } },
+      { id: "tst-2", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Reading", testName: "Reading #1 (Nov 23)", date: "2026-11-23", sections: { p1: 2, p2: 5, p3: 7 }, totalMistakes: 14, band: 6.0, questionMistakes: { "Reading: True / False / Not Given": 6, "Reading: Matching Headings": 5, "Reading: Multiple Choice": 3 } }
+    ],
+    mockBenchmarks: [
+      { studentId: "ST-101", studentName: "Aidar Zhasmin", history: [
+        { label: "October Mock", listening: 6.0, reading: 6.5, writing: 5.5, speaking: 5.5, overall: 6.0 },
+        { label: "November Mock", listening: 6.5, reading: 6.0, writing: 6.0, speaking: 6.0, overall: 6.0 },
+        { label: "December Mock", listening: 7.0, reading: 6.5, writing: 6.0, speaking: 6.5, overall: 6.5 }
+      ]}
+    ],
+    ankiCards: [
+      { id: "ank-1", category: "Writing Hedging", front: "may inadvertently lead to", back: "Definition: might unintentionally cause a negative outcome.\nExample: Over-reliance on private vehicles may inadvertently lead to severe urban congestion." },
+      { id: "ank-2", category: "Writing Hedging", front: "can exacerbate", back: "Definition: can make an existing problem worse.\nExample: Rapid deforestation can exacerbate soil erosion and biodiversity loss." },
+      { id: "ank-3", category: "Writing Hedging", front: "tend to / is likely to", back: "Definition: generally happens in most cases.\nExample: Young professionals tend to relocate to major cities for career advancement." },
+      { id: "ank-4", category: "Speaking Band 7+", front: "strike a healthy balance between", back: "Definition: give equal, sensible attention to two things.\nExample: Students need to strike a healthy balance between study and rest." },
+      { id: "ank-5", category: "Reading Paraphrase", front: "mitigate / alleviate", back: "Definition: reduce the severity or harm of something." },
+      { id: "ank-6", category: "Reading Paraphrase", front: "unprecedented", back: "Definition: never done or known before." }
+    ],
+    extras: [],
+    resources: [
+      { id: "res-1", skill: "Reading", title: "True / False / Not Given Master Guide", description: "Step-by-step elimination checklist and qualifier word list for Mrs students.", tag: "Strategy Sheet", link: "https://ielts.org/take-a-test/preparation-resources" },
+      { id: "res-2", skill: "Listening", title: "Section 3 & 4 Distractor & Signpost Phrases", description: "50 high-frequency speaker correction cues and lecture transition markers.", tag: "Cheat Sheet", link: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" },
+      { id: "res-3", skill: "Writing", title: "Band 7.5+ Task 2 Essay Blueprints", description: "Clear paragraph templates, hedging structures, and natural collocations.", tag: "Writing Template", link: "https://ielts.idp.com/prepare/article-ielts-writing-task-2" },
+      { id: "res-4", skill: "Speaking", title: "Speaking Part 1, 2 & 3 Current Topic Bank", description: "Practice questions on Friendships, Hometown, Technology, and Education.", tag: "Cue Cards", link: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" }
+    ]
+  };
+}
+
+function mergeStudentsWithDefaults(rawStudents) {
+  const arr = toArray(rawStudents, []);
+  if (!arr.length) return JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+  return arr;
+}
+
+function normalizeData(rawObj, useSeedIfEmpty) {
+  const def = getDefaultData();
+  if (!rawObj) return useSeedIfEmpty ? def : {
+    students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+    announcements: [], assignments: [], submissions: [], testLogs: [], mockBenchmarks: [], ankiCards: [], extras: [], resources: []
+  };
+  return {
+    students: mergeStudentsWithDefaults(rawObj.students),
+    announcements: toArray(rawObj.announcements, useSeedIfEmpty ? def.announcements : []),
+    assignments: toArray(rawObj.assignments, useSeedIfEmpty ? def.assignments : []),
+    submissions: toArray(rawObj.submissions, []),
+    testLogs: toArray(rawObj.testLogs, useSeedIfEmpty ? def.testLogs : []),
+    mockBenchmarks: toArray(rawObj.mockBenchmarks, useSeedIfEmpty ? def.mockBenchmarks : []).map(b => ({
+      ...b,
+      history: toArray(b.history, [])
+    })),
+    ankiCards: toArray(rawObj.ankiCards, useSeedIfEmpty ? def.ankiCards : []),
+    extras: toArray(rawObj.extras, []),
+    resources: toArray(rawObj.resources, useSeedIfEmpty ? def.resources : [])
+  };
+}
+
+function loadLocalData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const def = getDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+    return normalizeData(JSON.parse(raw), false);
+  } catch (e) {
+    return getDefaultData();
+  }
+}
+
+async function syncFromCloud() {
+  const fb = getFirebaseUrl();
+  if (!fb) return { data: loadLocalData(), synced: false };
+  try {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error("Fetch failed");
+    const cloudData = await res.json();
+    if (cloudData === null) {
+      const local = loadLocalData();
+      await pushToCloud(local);
+      return { data: local, synced: true };
+    }
+    const merged = normalizeData(cloudData, false);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    return { data: merged, synced: true };
+  } catch (err) {
+    return { data: loadLocalData(), synced: false };
+  }
+}
+
+async function pushToCloud(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const fb = getFirebaseUrl();
+  if (!fb) return false;
+  try {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    return res.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+
+let adminData = loadLocalData();
+const ADMIN_PASSCODE = "2026";
+let newAsgInstructionBase64 = "";
+
+window.addEventListener("DOMContentLoaded", () => {
+  const tomorrow = new Date(Date.now() + 86400000);
+  tomorrow.setHours(23, 59, 0, 0);
+  const localIso = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const dlInput = document.getElementById("newAsgDeadline");
+  if (dlInput) dlInput.value = localIso;
+
+  if (sessionStorage.getItem("mrs_admin_unlocked_v2") === "1") showAdminShell();
+});
+
+function unlockAdmin() {
+  if (document.getElementById("passcodeInput").value.trim() === ADMIN_PASSCODE) {
+    sessionStorage.setItem("mrs_admin_unlocked_v2", "1");
+    showAdminShell();
+  } else {
+    alert("Incorrect passcode.");
+  }
+}
+
+function lockAdmin() {
+  sessionStorage.removeItem("mrs_admin_unlocked_v2");
+  document.getElementById("adminShell").classList.add("hidden");
+  document.getElementById("lockScreen").classList.remove("hidden");
+}
+
+async function showAdminShell() {
+  document.getElementById("lockScreen").classList.add("hidden");
+  document.getElementById("adminShell").classList.remove("hidden");
+  document.getElementById("fbUrlInput").value = getFirebaseUrl();
+  await refreshAdmin();
+}
+
+async function refreshAdmin() {
+  const res = await syncFromCloud();
+  adminData = res.data;
+  const badge = document.getElementById("adminSyncBadge");
+  badge.textContent = res.synced ? "● Cloud Sync Active" : "Local Mode";
+  badge.className = res.synced ? "badge badge-verified" : "badge badge-pending";
+  renderAllAdmin();
+}
+
+function switchAdminTab(tab) {
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  ["submissions", "assignments", "announcements", "analytics", "students", "content", "sync"].forEach(t => document.getElementById("atab-" + t).classList.toggle("hidden", t !== tab));
+}
+
+function populateStudentDropdowns() {
+  const students = adminData.students || [];
+  const asgSel = document.getElementById("newAsgTarget");
+  if (asgSel) {
+    asgSel.innerHTML = `<option value="ALL">ALL Students (Mrs Group)</option>` +
+      students.map(s => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
+  }
+  const mkSel = document.getElementById("mkStudentSelect");
+  if (mkSel) {
+    mkSel.innerHTML = students.map(s => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
+  }
+  const exSel = document.getElementById("exStudentSelect");
+  if (exSel) {
+    exSel.innerHTML = students.map(s => `<option value="${esc(s.id)}">${esc(s.id)} — ${esc(s.name)}</option>`).join("");
+  }
+}
+
+function renderAllAdmin() {
+  document.getElementById("pendingCount").textContent = adminData.submissions.filter(s => s.status !== "Verified").length;
+  populateStudentDropdowns();
+  renderAdminSubmissions();
+  renderAdminAssignments();
+  renderAdminAnnouncements();
+  renderAdminAnalytics();
+  renderStudentsTable();
+}
+
+function renderAdminSubmissions() {
+  const filter = document.getElementById("subStatusFilter").value;
+  const list = document.getElementById("adminSubmissionsList");
+  const filtered = adminData.submissions.filter(s => filter === "ALL" || s.status === filter).slice().reverse();
+  if (!filtered.length) {
+    list.innerHTML = `<p style="color:var(--muted);">No submissions match this filter yet.</p>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(sub => {
+    const asg = adminData.assignments.find(a => a.id === sub.assignmentId);
+    const isLate = asg && new Date(sub.submittedAt).getTime() > new Date(asg.deadline).getTime();
+    const imgs = Array.isArray(sub.images) && sub.images.length ? sub.images : (sub.imageData ? [sub.imageData] : []);
+
+    return `
+      <div class="sub-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <span class="badge badge-pending">${esc(sub.skill)}</span>
+            <strong style="font-size:16px;margin-left:6px;">${esc(sub.title)}</strong>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">Student: <strong>${esc(sub.studentName)} (${esc(sub.studentId)})</strong> • Submitted: ${new Date(sub.submittedAt).toLocaleString()} ${isLate ? '<span class="badge badge-late" style="margin-left:6px;">Late</span>' : ''}</div>
+          </div>
+          <span class="badge ${sub.status === 'Verified' ? 'badge-verified' : 'badge-pending'}">${sub.status === 'Verified' ? 'Verified: Band ' + esc(sub.band) : 'Awaiting Review'}</span>
+        </div>
+        ${sub.notes ? `<div style="background:#f9fafb;border:1px solid var(--border);border-radius:9px;padding:12px;font-size:13.5px;white-space:pre-line;margin-bottom:10px;">${esc(sub.notes)}</div>` : ''}
+        ${imgs.length ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">${imgs.map(src => `<a href="${src}" target="_blank"><img src="${src}" style="max-height:220px;border-radius:9px;border:1px solid var(--border);" /></a>`).join("")}</div>` : ''}
+        <div style="display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;margin-top:10px;">
+          <input id="gradeBand_${esc(sub.id)}" class="form-control" placeholder="Band (e.g. 6.5)" value="${esc(sub.band || '')}" />
+          <input id="gradeFb_${esc(sub.id)}" class="form-control" placeholder="Write constructive feedback..." value="${esc(sub.feedback || '')}" />
+          <button class="btn-primary" onclick="gradeSubmission('${esc(sub.id)}')">Verify &amp; Send Feedback</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function gradeSubmission(subId) {
+  const sub = adminData.submissions.find(s => s.id === subId);
+  if (!sub) return;
+  sub.status = "Verified";
+  sub.band = document.getElementById("gradeBand_" + subId).value.trim() || "6.5";
+  sub.feedback = document.getElementById("gradeFb_" + subId).value.trim() || "Reviewed. Focus on your weakest question type.";
+  await pushToCloud(adminData);
+  renderAllAdmin();
+  alert("Feedback sent to " + sub.studentName + "!");
+}
+
+function previewAsgInstructionImg(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const maxW = 850;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      newAsgInstructionBase64 = canvas.toDataURL("image/jpeg", 0.78);
+      const prev = document.getElementById("newAsgImgPreview");
+      prev.src = newAsgInstructionBase64;
+      prev.classList.remove("hidden");
+    };
+    img.src = evt.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function createAssignment(e) {
+  e.preventDefault();
+  adminData.assignments.unshift({
+    id: "asg-" + Date.now(),
+    skill: document.getElementById("newAsgSkill").value,
+    title: document.getElementById("newAsgTitle").value.trim(),
+    description: document.getElementById("newAsgDesc").value.trim(),
+    instructionImage: newAsgInstructionBase64,
+    deadline: new Date(document.getElementById("newAsgDeadline").value).toISOString(),
+    targetStudent: document.getElementById("newAsgTarget").value || "ALL"
+  });
+  await pushToCloud(adminData);
+  e.target.reset();
+  newAsgInstructionBase64 = "";
+  document.getElementById("newAsgImgPreview").classList.add("hidden");
+  renderAllAdmin();
+  alert("Assignment published!");
+}
+
+function renderAdminAssignments() {
+  document.getElementById("adminAssignmentsList").innerHTML = adminData.assignments.length ? adminData.assignments.map(a => `
+    <div class="sub-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div><span class="badge badge-pending">${esc(a.skill)}</span> <strong style="margin-left:6px;">${esc(a.title)}</strong><div style="font-size:12.5px;color:var(--muted);margin-top:4px;">Deadline: ${new Date(a.deadline).toLocaleString()} • Target: ${esc(a.targetStudent)}</div></div>
+      <button class="btn-outline" onclick="deleteAssignment('${esc(a.id)}')">Delete</button>
+    </div>
+  `).join("") : `<p style="color:var(--muted);">No assignments yet.</p>`;
+}
+
+async function deleteAssignment(id) {
+  adminData.assignments = adminData.assignments.filter(a => a.id !== id);
+  await pushToCloud(adminData);
+  renderAllAdmin();
+}
+
+async function createAnnouncement(e) {
+  e.preventDefault();
+  adminData.announcements.unshift({
+    id: "ann-" + Date.now(),
+    tag: document.getElementById("annTag").value,
+    pinned: document.getElementById("annPinned").value === "true",
+    title: document.getElementById("annTitle").value.trim(),
+    body: document.getElementById("annBody").value.trim(),
+    createdAt: new Date().toISOString()
+  });
+  await pushToCloud(adminData);
+  e.target.reset();
+  renderAllAdmin();
+  alert("Announcement posted to Mrs Student Hub!");
+}
+
+function renderAdminAnnouncements() {
+  document.getElementById("adminAnnouncementsList").innerHTML = adminData.announcements.length ? adminData.announcements.map(a => `
+    <div class="sub-card" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div><span class="badge badge-pending">${esc(a.tag)}</span> <strong style="margin-left:6px;">${esc(a.title)}</strong><div style="font-size:13px;color:#4b5563;margin-top:5px;">${esc(a.body)}</div></div>
+      <button class="btn-outline" onclick="deleteAnnouncement('${esc(a.id)}')">Delete</button>
+    </div>
+  `).join("") : `<p style="color:var(--muted);">No announcements yet.</p>`;
+}
+
+async function deleteAnnouncement(id) {
+  adminData.announcements = adminData.announcements.filter(a => a.id !== id);
+  await pushToCloud(adminData);
+  renderAllAdmin();
+}
+
+function renderAdminAnalytics() {
+  const container = document.getElementById("adminStudentAnalytics");
+  const studentMap = {};
+  adminData.testLogs.forEach(t => {
+    if (!studentMap[t.studentId]) {
+      studentMap[t.studentId] = {
+        id: t.studentId, name: t.studentName, logs: [], qCounts: {},
+        lSec: [0, 0, 0, 0], rSec: [0, 0, 0]
+      };
+    }
+    const st = studentMap[t.studentId];
+    st.logs.push(t);
+    const s = t.sections || {};
+    if (t.skill === "Listening") {
+      st.lSec[0] += Number(s.s1 || 0); st.lSec[1] += Number(s.s2 || 0);
+      st.lSec[2] += Number(s.s3 || 0); st.lSec[3] += Number(s.s4 || 0);
+    } else if (t.skill === "Reading") {
+      st.rSec[0] += Number(s.p1 || 0); st.rSec[1] += Number(s.p2 || 0); st.rSec[2] += Number(s.p3 || 0);
+    }
+    Object.entries(t.questionMistakes || {}).forEach(([qt, n]) => {
+      st.qCounts[qt] = (st.qCounts[qt] || 0) + Number(n || 0);
+    });
+  });
+
+  const students = Object.values(studentMap);
+  if (!students.length) {
+    container.innerHTML = `<p style="color:var(--muted);">No test logs submitted yet.</p>`;
+    return;
+  }
+
+  container.innerHTML = students.map(st => {
+    const topWeak = Object.entries(st.qCounts).sort((a, b) => b[1] - a[1])[0];
+    const sug = topWeak && QUESTION_SUGGESTIONS[topWeak[0]] ? QUESTION_SUGGESTIONS[topWeak[0]].strategy : "Assign targeted section drill.";
+    return `
+      <div class="sub-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:16px;">${esc(st.name)} (${esc(st.id)})</strong>
+          <span class="badge badge-late">Top Weakness: ${topWeak ? esc(topWeak[0]) + ' (' + topWeak[1] + ' mistakes)' : 'None'}</span>
+        </div>
+        <div style="font-size:12.5px;color:#374151;margin-bottom:6px;">
+          <strong>Listening Mistakes:</strong> S1: ${st.lSec[0]} | S2: ${st.lSec[1]} | S3: ${st.lSec[2]} | S4: ${st.lSec[3]} &nbsp;•&nbsp;
+          <strong>Reading Mistakes:</strong> P1: ${st.rSec[0]} | P2: ${st.rSec[1]} | P3: ${st.rSec[2]}
+        </div>
+        <div style="font-size:13px;color:#374151;margin-bottom:6px;"><strong>Recommended Focus:</strong> ${esc(sug)}</div>
+        <div style="font-size:12px;color:var(--muted);">Tests logged: ${st.logs.map(l => `${esc(l.testName)} (${esc(l.skill)}: Band ${l.band})`).join(" • ")}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function addMockScore(e) {
+  e.preventDefault();
+  const id = document.getElementById("mkStudentSelect").value;
+  const stuObj = adminData.students.find(s => s.id === id);
+  const name = stuObj ? stuObj.name : id;
+  const label = document.getElementById("mkLabel").value.trim();
+  const l = Number(document.getElementById("mkL").value), r = Number(document.getElementById("mkR").value), w = Number(document.getElementById("mkW").value), s = Number(document.getElementById("mkS").value);
+  const overall = Math.round(((l + r + w + s) / 4) * 2) / 2;
+  let stu = adminData.mockBenchmarks.find(b => b.studentId === id);
+  if (!stu) { stu = { studentId: id, studentName: name, history: [] }; adminData.mockBenchmarks.push(stu); }
+  stu.history.push({ label, listening: l, reading: r, writing: w, speaking: s, overall });
+  await pushToCloud(adminData);
+  alert(`Mock Exam bands saved for ${name} (Overall: ${overall.toFixed(1)})!`);
+}
+
+// ============================================================
+// STUDENTS & PASSWORDS MANAGEMENT
+// ============================================================
+function renderStudentsTable() {
+  const tbody = document.getElementById("studentsTableBody");
+  const students = adminData.students || [];
+  tbody.innerHTML = students.map(s => `
+    <tr>
+      <td><strong>${esc(s.id)}</strong></td>
+      <td>${esc(s.name)}</td>
+      <td><span class="pass-code">${esc(s.password)}</span></td>
+      <td>
+        <button class="btn-outline" style="padding:4px 10px;font-size:12px;" onclick="resetStudentPassword('${esc(s.id)}')">Reset to ielts2026</button>
+      </td>
+    </tr>
+  `).join("");
+  const nextNum = 101 + students.length;
+  const nextInput = document.getElementById("newStuId");
+  if (nextInput && !nextInput.value) nextInput.value = `ST-${nextNum}`;
+}
+
+async function resetStudentPassword(id) {
+  const stu = adminData.students.find(s => s.id === id);
+  if (!stu) return;
+  stu.password = "ielts2026";
+  await pushToCloud(adminData);
+  renderStudentsTable();
+  alert(`Password for ${stu.name} (${stu.id}) reset to ielts2026.`);
+}
+
+async function addNewStudent(e) {
+  e.preventDefault();
+  const id = document.getElementById("newStuId").value.trim().toUpperCase();
+  const name = document.getElementById("newStuName").value.trim();
+  const password = document.getElementById("newStuPass").value.trim() || "ielts2026";
+  if (adminData.students.some(s => s.id === id)) {
+    alert("This Student ID already exists.");
+    return;
+  }
+  adminData.students.push({ id, name, password });
+  await pushToCloud(adminData);
+  e.target.reset();
+  document.getElementById("newStuPass").value = "ielts2026";
+  renderAllAdmin();
+  alert(`Added ${name} (${id})!`);
+}
+
+async function pushAllStudentsToCloud() {
+  const ok = await pushToCloud(adminData);
+  alert(ok ? "All 16 student accounts synced to Firebase!" : "Saved locally.");
+}
+
+function printCredentialsSheet() {
+  const win = window.open("", "_blank");
+  const rows = (adminData.students || []).map(s => `
+    <tr>
+      <td style="padding:9px 12px;border-bottom:1px solid #e5e7eb;font-weight:700;">${esc(s.id)}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #e5e7eb;">${esc(s.name)}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #e5e7eb;font-family:monospace;color:#1d4ed8;font-weight:700;">${esc(s.password)}</td>
+    </tr>
+  `).join("");
+  win.document.write(`
+    <html><head><title>Mrs Group Student Credentials</title></head>
+    <body style="font-family:sans-serif;padding:32px;color:#111827;">
+      <div style="color:#1d4ed8;font-weight:800;font-size:12px;letter-spacing:0.6px;text-transform:uppercase;">MRS GROUP • IELTS STUDENT HUB</div>
+      <h1 style="margin:4px 0 4px;font-size:24px;">Student Account Credentials</h1>
+      <p style="color:#6b7280;font-size:13px;margin-bottom:18px;border-bottom:2px solid #1d4ed8;padding-bottom:12px;">Official login IDs and passwords for all registered Mrs students.</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
+        <thead><tr style="background:#f8fafc;text-align:left;"><th style="padding:10px 12px;">Student ID</th><th style="padding:10px 12px;">Full Name</th><th style="padding:10px 12px;">Password</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <script>window.onload = () => window.print();<\/script>
+    </body></html>
+  `);
+  win.document.close();
+}
+
+async function addAnkiCard(e) {
+  e.preventDefault();
+  adminData.ankiCards.push({
+    id: "ank-" + Date.now(),
+    category: document.getElementById("ankiCat").value.trim(),
+    front: document.getElementById("ankiFront").value.trim(),
+    back: document.getElementById("ankiBack").value.trim()
+  });
+  await pushToCloud(adminData);
+  e.target.reset();
+  alert("Flashcard added to Daily Anki!");
+}
+
+async function assignExtra(e) {
+  e.preventDefault();
+  const id = document.getElementById("exStudentSelect").value;
+  const stuObj = adminData.students.find(s => s.id === id);
+  adminData.extras.push({
+    id: "ext-" + Date.now(),
+    studentId: id,
+    studentName: stuObj ? stuObj.name : id,
+    title: document.getElementById("exTitle").value.trim(),
+    reason: document.getElementById("exReason").value.trim(),
+    deadline: new Date(Date.now() + 3 * 86400000).toISOString(),
+    status: "Pending",
+    submissionNote: ""
+  });
+  await pushToCloud(adminData);
+  e.target.reset();
+  alert("Extra drill assigned!");
+}
+
+async function addResource(e) {
+  e.preventDefault();
+  adminData.resources.push({
+    id: "res-" + Date.now(),
+    skill: document.getElementById("resSkill").value,
+    title: document.getElementById("resTitle").value.trim(),
+    description: document.getElementById("resDesc").value.trim(),
+    tag: "Teacher Upload",
+    link: document.getElementById("resLink").value.trim()
+  });
+  await pushToCloud(adminData);
+  e.target.reset();
+  alert("Practice resource published!");
+}
+
+async function saveFirebaseConfig() {
+  setFirebaseUrl(document.getElementById("fbUrlInput").value.trim());
+  await refreshAdmin();
+  alert("Cloud sync updated!");
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(adminData, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mrs-ielts-backup.json";
+  a.click();
+}
+</script>
+</body>
+</html>

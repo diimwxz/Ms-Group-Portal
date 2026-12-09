@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mrs — IELTS Student Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --brand-red: #dc2626;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .topbar { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-emblem { width: 38px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; letter-spacing: 0.4px; }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .brand-divider { color: #d1d5db; font-weight: 300; }
+    .brand-sub { font-size: 16px; font-weight: 500; color: #3b82f6; }
+    .student-id-pill { background: #f3f4f6; color: #374151; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+    .sync-pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+    .sync-pill.local { background: var(--amber-soft); color: var(--amber); }
+    .user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .student-name { font-size: 14px; font-weight: 600; color: #1f2937; margin-right: 4px; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #374151; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-outline:hover { background: #f9fafb; border-color: #cbd5e1; }
+
+    .nav-bar { max-width: 1240px; margin: 0 auto; padding: 0 20px; display: flex; gap: 24px; overflow-x: auto; }
+    .nav-tab { padding: 12px 2px; font-size: 14px; font-weight: 600; color: #4b5563; border: none; border-bottom: 2.5px solid transparent; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 7px; background: none; }
+    .nav-tab:hover { color: var(--primary); }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .nav-badge { background: #e0e7ff; color: var(--primary); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .nav-badge.zero { background: #f3f4f6; color: #6b7280; }
+
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 60px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: var(--shadow); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; };
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .section-title { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+    .section-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-red { background: var(--brand-red); color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .filter-pill { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: #fff; color: #374151; cursor: pointer; }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filter-pill.missed-pill { border-color: #fecaca; color: var(--brand-red); }
+    .filter-pill.missed-pill.active { background: var(--brand-red); color: #fff; border-color: var(--brand-red); }
+
+    .skill-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.4px; padding: 4px 10px; border-radius: 7px; background: #f3f4f6; color: #374151; text-transform: uppercase; }
+    .skill-tag.LISTENING { background: #eff6ff; color: #1d4ed8; }
+    .skill-tag.READING { background: #ecfdf5; color: #047857; }
+    .skill-tag.WRITING { background: #fef3c7; color: #b45309; }
+    .skill-tag.SPEAKING { background: #f3e8ff; color: #6d28d9; }
+    .skill-tag.GRAMMAR { background: #e0f2fe; color: #0369a1; }
+
+    .status-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+    .status-Submitted { background: #dbeafe; color: #1d4ed8; }
+    .status-Verified { background: #dcfce7; color: #15803d; }
+    .status-Missed { background: #fee2e2; color: #b91c1c; }
+    .status-ToDo { background: #fef3c7; color: #b45309; }
+
+    .asg-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .asg-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    .asg-title { font-size: 16px; font-weight: 700; color: #111827; }
+    .asg-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+
+    /* Assignment Detail & Upload Page (Matching Screenshot 10) */
+    .asg-detail-header {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .asg-detail-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #111827;
+      text-align: center;
+    }
+    .due-pill {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .file-drop-box {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 11px 14px;
+      background: #fff;
+      width: 100%;
+    }
+    .instruction-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: #1f2937;
+      line-height: 1.65;
+      white-space: pre-line;
+      margin-top: 12px;
+    }
+
+    .mistake-row { margin-bottom: 16px; }
+    .mistake-header { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+    .improving-badge { background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+    .progress-track { width: 100%; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .progress-fill-red { height: 100%; background: #dc2626; border-radius: 999px; }
+    .progress-fill-amber { height: 100%; background: #d97706; border-radius: 999px; }
+
+    .coach-box { background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-left: 4px solid var(--primary); border-radius: 12px; padding: 16px 18px; margin-top: 14px; }
+    .coach-box.red-accent { background: linear-gradient(135deg, #fef2f2 0%, #fff 100%); border-color: #fecaca; border-left-color: var(--brand-red); }
+
+    .sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 12px; }
+    .sec-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .sec-box.worst { background: #fef2f2; border-color: #fca5a5; }
+    .sec-box .sec-num { font-size: 20px; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .sec-box.worst .sec-num { color: var(--brand-red); }
+
+    .anki-card { max-width: 620px; margin: 20px auto; min-height: 250px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 32px 26px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 9px; font-size: 14px; }
+    .form-control:focus { outline: none; border-color: var(--primary); }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 32px; max-width: 420px; width: 100%; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- STUDENT LOGIN VIEW -->
+  <div id="loginView" class="login-wrap hidden">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div class="brand-emblem">MRS</div>
+        <div>
+          <div style="font-weight:800;font-size:18px;color:#111827;">Mrs</div>
+          <div style="font-size:12.5px;color:#6b7280;">IELTS Student Hub &amp; Feedback Portal</div>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:#4b5563;margin-bottom:18px;">
+        Sign in with your assigned <strong>Student ID</strong> and <strong>Password</strong> to access homework assignments, announcements, and section mistake diagnostics.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Student ID</label>
+        <input id="loginIdInput" class="form-control" placeholder="e.g., ST-101" onkeydown="if(event.key==='Enter') handleStudentLogin()" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input id="loginPassInput" type="password" class="form-control" placeholder="Enter your password" onkeydown="if(event.key==='Enter') handleStudentLogin()" />
+      </div>
+      <div id="loginErrorMsg" style="color:var(--brand-red);font-size:13px;font-weight:600;margin-bottom:10px;" class="hidden"></div>
+      <button class="btn-primary" style="width:100%;padding:11px;" onclick="handleStudentLogin()">Sign In to Mrs IELTS Hub</button>
+      <div style="margin-top:14px;text-align:center;font-size:12px;color:#6b7280;">
+        Teacher? <a href="admin.html" style="color:var(--primary);font-weight:600;text-decoration:none;">Open Admin Console →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN STUDENT HUB -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem">MRS</div>
+          <span class="brand-title">Mrs</span>
+          <span class="brand-divider">|</span>
+          <span class="brand-sub">IELTS Hub</span>
+          <span id="headerStudentId" class="student-id-pill">ST-101</span>
+          <span id="syncStatusPill" class="sync-pill local">Connecting...</span>
+        </div>
+        <div class="user-area">
+          <span id="headerStudentName" class="student-name">Student Name</span>
+          <button class="btn-outline" onclick="openChangePasswordModal()">🔑 Change Password</button>
+          <button class="btn-outline" onclick="refreshAllData()">↻ Refresh</button>
+          <button class="btn-outline" onclick="handleLogout()">Log Out</button>
+        </div>
+      </div>
+      <nav class="nav-bar">
+        <button class="nav-tab active" data-tab="home" onclick="switchTab('home')">Home</button>
+        <button class="nav-tab" data-tab="anki" onclick="switchTab('anki')">Daily Anki <span id="badgeAnki" class="nav-badge">0</span></button>
+        <button class="nav-tab" data-tab="assignments" onclick="switchTab('assignments')">Assignments <span id="badgeAssignments" class="nav-badge">0</span></button>
+        <button class="nav-tab" data-tab="extras" onclick="switchTab('extras')">Punishments &amp; Extras <span id="badgeExtras" class="nav-badge zero">0</span></button>
+        <button class="nav-tab" data-tab="stats" onclick="switchTab('stats')">Statistics &amp; Progress</button>
+        <button class="nav-tab" data-tab="resources" onclick="switchTab('resources')">Practice Resources</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: HOME (ANNOUNCEMENTS) -->
+      <section id="tab-home">
+        <div class="grid-4" style="margin-bottom:22px;">
+          <div class="card" style="padding:16px 18px;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Homework To Do</div>
+            <div id="statHomeTodo" style="font-size:26px;font-weight:800;color:var(--primary);margin-top:4px;">0</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Check deadlines carefully</div>
+          </div>
+          <div class="card" style="padding:16px 18px;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Latest Overall Band</div>
+            <div id="statHomeBand" style="font-size:26px;font-weight:800;color:var(--green);margin-top:4px;">—</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Mrs Mock Benchmark</div>
+          </div>
+          <div class="card" style="padding:16px 18px;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">#1 Weak Question Type</div>
+            <div id="statHomeWeak" style="font-size:15px;font-weight:800;color:var(--brand-red);margin-top:8px;">—</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">See Statistics for study plan</div>
+          </div>
+          <div class="card" style="padding:16px 18px;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;">Daily Anki Cards</div>
+            <div id="statHomeAnki" style="font-size:26px;font-weight:800;color:var(--purple);margin-top:4px;">0</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Band 7+ collocations &amp; hedging</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 class="section-title">Teacher Announcements — Mrs</h2>
+              <p class="section-sub" style="margin-bottom:0;">Updates, mock exam schedules, and homework notices from your IELTS teacher.</p>
+            </div>
+            <button class="btn-primary" onclick="switchTab('assignments')">Go to Homework Upload →</button>
+          </div>
+          <div id="announcementsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DAILY ANKI -->
+      <section id="tab-anki" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2 class="section-title">Daily Anki — Band 7+ Vocabulary &amp; Hedging</h2>
+              <p class="section-sub">Click the flashcard to reveal the definition and IELTS example sentence, then rate your recall.</p>
+            </div>
+            <div id="ankiProgressText" style="font-size:13px;font-weight:700;color:var(--primary);">Card 1 of 6</div>
+          </div>
+          <div id="ankiContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HOMEWORK ASSIGNMENTS (LIST VIEW + DEDICATED UPLOAD VIEW) -->
+      <section id="tab-assignments" class="hidden">
+        <!-- 3A: Assignments List View -->
+        <div id="asgListView" class="card">
+          <h2 class="section-title">Homework Assignments</h2>
+          <p class="section-sub">Upload your Listening &amp; Reading result screenshots, grammar workbook photos, essays, or Speaking recordings before the deadline.</p>
+
+          <div class="filter-row">
+            <button id="pillTodo" class="filter-pill active" onclick="setAsgFilter('todo')">To Do (0)</button>
+            <button id="pillMissed" class="filter-pill missed-pill" onclick="setAsgFilter('missed')">Missed (0)</button>
+            <button id="pillCompleted" class="filter-pill" onclick="setAsgFilter('completed')">Completed (0)</button>
+          </div>
+
+          <div style="font-size:12px;font-weight:800;letter-spacing:0.6px;color:var(--primary);text-transform:uppercase;margin-bottom:12px;" id="asgListHeader">
+            CURRENT ASSIGNMENTS
+          </div>
+          <div id="assignmentsList"></div>
+        </div>
+
+        <!-- 3B: Dedicated Assignment Detail & Upload View (Matching Screenshot 10) -->
+        <div id="asgDetailView" class="hidden">
+          <div class="asg-detail-header">
+            <button type="button" class="btn-outline" onclick="closeAssignmentDetail()">← Back to Assignments</button>
+            <div id="detailAsgTitle" class="asg-detail-title">Assignment Title</div>
+            <div id="detailAsgDue" class="due-pill">Due: Dec 11, 11:59 PM</div>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <!-- Left Column: Instructions & Teacher Feedback -->
+            <div class="card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <h3 style="font-size:17px;font-weight:800;">Instructions</h3>
+                <span id="detailAsgSkill" class="skill-tag">LISTENING</span>
+              </div>
+              <div id="detailAsgDesc" class="instruction-box"></div>
+              <div id="detailInstructionImgWrap" class="hidden" style="margin-top:14px;">
+                <img id="detailInstructionImg" style="max-width:100%;border-radius:10px;border:1px solid var(--border);" />
+              </div>
+
+              <div id="detailTeacherFeedbackBox" class="coach-box hidden" style="margin-top:16px;"></div>
+            </div>
+
+            <!-- Right Column: Upload Completed Pages -->
+            <div class="card">
+              <h3 style="font-size:17px;font-weight:800;margin-bottom:14px;">Upload Completed Pages</h3>
+              <form id="homeworkForm" onsubmit="submitHomework(event)">
+                <input type="hidden" id="subAsgId" />
+                <input type="hidden" id="subAsgSkill" />
+
+                <div class="form-group">
+                  <label class="form-label">Workbook Photo / Screenshot</label>
+                  <div class="file-drop-box">
+                    <input type="file" id="subImageInput" accept="image/*" multiple onchange="previewUploadImages(event)" style="width:100%;font-size:13.5px;" />
+                  </div>
+                  <div id="subImagesPreviewGrid" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+                </div>
+
+                <!-- Listening / Reading Section Mistake Logger -->
+                <div id="hwSectionLogger" class="hidden" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;">
+                  <div style="font-weight:800;font-size:13px;color:var(--primary);margin-bottom:8px;">
+                    Listening / Reading Section Mistakes (Auto-Analyzes Weakest Question Types)
+                  </div>
+                  <div id="hwSectionInputs" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;"></div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Mistakes by Question Type:</div>
+                  <div id="hwQTypeInputs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Student Notes / Questions (Optional)</label>
+                  <textarea id="subNotesInput" rows="3" class="form-control" placeholder="Write notes, paste your essay, or add a Speaking recording link..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%;padding:12px;font-size:14px;">Upload &amp; Submit Homework</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PUNISHMENTS & EXTRAS -->
+      <section id="tab-extras" class="hidden">
+        <div class="card">
+          <h2 class="section-title">Punishments &amp; Extras</h2>
+          <p class="section-sub">Extra practice drills assigned by your teacher for missed deadlines or targeted section improvement.</p>
+          <div id="extrasList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: STATISTICS & PROGRESS -->
+      <section id="tab-stats" class="hidden">
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2 class="section-title">Listening &amp; Reading Section Mistake Analyzer</h2>
+              <p class="section-sub" style="margin-bottom:6px;">
+                Shows your total mistakes on each section, analyzes your most common mistake by question type, and suggests how to improve that section.
+              </p>
+            </div>
+            <button class="btn-primary" onclick="openTestLogModal()">+ Log Listening / Reading Test</button>
+          </div>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div style="border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="skill-tag LISTENING">LISTENING SECTIONS (1–4)</span>
+                <span id="listeningAvgBand" style="font-size:13px;font-weight:800;color:var(--primary);">No tests yet</span>
+              </div>
+              <div id="listeningSectionsGrid" class="sec-grid"></div>
+              <div id="listeningCoachBox" class="coach-box"></div>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:12px;padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="skill-tag READING">READING PASSAGES (1–3)</span>
+                <span id="readingAvgBand" style="font-size:13px;font-weight:800;color:#047857;">No tests yet</span>
+              </div>
+              <div id="readingSectionsGrid" class="sec-grid"></div>
+              <div id="readingCoachBox" class="coach-box red-accent"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="card">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">Your IELTS Score Trajectory</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Tracks every rise and drop across 40-question Tests &amp; Mock Exams:</p>
+            <div style="height:260px;"><canvas id="trajectoryChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">You vs. Mrs Benchmark</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Compare your latest Mock Exam bands against the group average and highest score:</p>
+            <div style="height:260px;"><canvas id="benchmarkChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">Your Weakest Question Types</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Your personal cumulative mistakes across Reading &amp; Listening:</p>
+            <div class="filter-row" style="margin-bottom:14px;">
+              <button class="filter-pill active" id="myWeakFilter-All" onclick="setMyWeakFilter('All')">All</button>
+              <button class="filter-pill" id="myWeakFilter-Listening" onclick="setMyWeakFilter('Listening')">Listening</button>
+              <button class="filter-pill" id="myWeakFilter-Reading" onclick="setMyWeakFilter('Reading')">Reading</button>
+            </div>
+            <div id="myWeakestList"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:4px;">Mrs Common Mistakes</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Most missed IELTS question types across the entire Mrs group:</p>
+            <div class="filter-row" style="margin-bottom:14px;">
+              <button class="filter-pill active" id="grpWeakFilter-All" onclick="setGrpWeakFilter('All')">All</button>
+              <button class="filter-pill" id="grpWeakFilter-Listening" onclick="setGrpWeakFilter('Listening')">Listening</button>
+              <button class="filter-pill" id="grpWeakFilter-Reading" onclick="setGrpWeakFilter('Reading')">Reading</button>
+            </div>
+            <div id="groupWeakestList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PRACTICE RESOURCES -->
+      <section id="tab-resources" class="hidden">
+        <div class="card">
+          <h2 class="section-title">Practice Resources &amp; Study Guides</h2>
+          <p class="section-sub">Curated IELTS materials, Band 7+ Writing blueprints, and Listening/Reading strategy guides for Mrs students.</p>
+          <div class="filter-row" id="resFilters">
+            <button class="filter-pill active" onclick="setResFilter('All', this)">All</button>
+            <button class="filter-pill" onclick="setResFilter('Listening', this)">Listening</button>
+            <button class="filter-pill" onclick="setResFilter('Reading', this)">Reading</button>
+            <button class="filter-pill" onclick="setResFilter('Writing', this)">Writing</button>
+            <button class="filter-pill" onclick="setResFilter('Speaking', this)">Speaking</button>
+          </div>
+          <div id="resourcesGrid" class="grid-2"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="changePassModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:18px;font-weight:800;">Change Account Password</h3>
+        <button class="btn-outline" onclick="closeModal('changePassModal')">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        Update your personal login password for <strong id="cpStudentLabel">ST-101</strong>.
+      </p>
+      <form onsubmit="handleChangePassword(event)">
+        <div class="form-group">
+          <label class="form-label">Current Password</label>
+          <input id="cpCurrentInput" type="password" class="form-control" required placeholder="Default is ielts2026" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password (min 4 characters)</label>
+          <input id="cpNewInput" type="password" class="form-control" minlength="4" required placeholder="Enter new password" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm New Password</label>
+          <input id="cpConfirmInput" type="password" class="form-control" minlength="4" required placeholder="Re-enter new password" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-outline" onclick="closeModal('changePassModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Save New Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG LISTENING / READING TEST -->
+  <div id="testLogModal" class="modal-backdrop">
+    <div class="modal" style="max-width:620px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:18px;font-weight:800;">Log Listening or Reading Practice Test</h3>
+        <button class="btn-outline" onclick="closeModal('testLogModal')">✕</button>
+      </div>
+      <form onsubmit="submitStandaloneTestLog(event)">
+        <div class="grid-2" style="gap:10px;margin-bottom:12px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Skill</label>
+            <select id="logSkillSelect" class="form-control" onchange="renderStandaloneTestFields()">
+              <option value="Listening">Listening (4 Sections)</option>
+              <option value="Reading">Reading (3 Passages)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Test Name</label>
+            <input id="logTestName" class="form-control" placeholder="e.g., Cambridge 18 Test 3" required />
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Mistakes in Each Section:</div>
+        <div id="logSectionGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
+
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Mistakes by Question Type:</div>
+        <div id="logQTypeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-outline" onclick="closeModal('testLogModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Analyze &amp; Save Results</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EXTRA DRILL SUBMISSION -->
+  <div id="extraModal" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="extraModalTitle" style="font-size:18px;font-weight:800;">Complete Extra Drill</h3>
+        <button class="btn-outline" onclick="closeModal('extraModal')">✕</button>
+      </div>
+      <form onsubmit="submitExtraTask(event)">
+        <input type="hidden" id="extraTaskId" />
+        <div class="form-group">
+          <label class="form-label">Your Completed Work / Notes / Link</label>
+          <textarea id="extraNoteInput" rows="4" class="form-control" required placeholder="Paste your completed answers or link here..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn-outline" onclick="closeModal('extraModal')">Cancel</button>
+          <button type="submit" class="btn-primary">Submit Extra Work</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+
+const DEFAULT_FIREBASE_URL = "https://mrs-group-portal-7df82-default-rtdb.asia-southeast1.firebasedatabase.app";
+const STORAGE_KEY = "mrs_ielts_hub_v2";
+const FB_URL_KEY = "mrs_ielts_fb_url";
+
+const DEFAULT_STUDENTS = [
+  {
+    "id": "ST-101",
+    "name": "Aidar Zhasmin",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-102",
+    "name": "Akylbek Amina",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-103",
+    "name": "Amangeldi Rayana",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-104",
+    "name": "Asylkhan Aizere",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-105",
+    "name": "Khapan Talshyn",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-106",
+    "name": "Kholmukhanbet Nurmukhammed",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-107",
+    "name": "Makhan Aigerim",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-108",
+    "name": "Mukhankyzy Aily",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-109",
+    "name": "Nurzhigit Adiya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-110",
+    "name": "Omir Aida",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-111",
+    "name": "Myrzaly Safura",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-112",
+    "name": "Tuba Yasmin",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-113",
+    "name": "Baurzhan Zhansaya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-114",
+    "name": "Atabek Nursaya",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-115",
+    "name": "Shakhizindra Amira",
+    "password": "ielts2026"
+  },
+  {
+    "id": "ST-116",
+    "name": "Azhimukan Aruzhan",
+    "password": "ielts2026"
+  }
+];
+
+function getFirebaseUrl() {
+  return (localStorage.getItem(FB_URL_KEY) || DEFAULT_FIREBASE_URL || "").trim().replace(/\/+$/, "");
+}
+
+function setFirebaseUrl(url) {
+  localStorage.setItem(FB_URL_KEY, (url || "").trim().replace(/\/+$/, ""));
+}
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function toArray(val, fallback) {
+  if (val === undefined || val === null) return fallback;
+  if (Array.isArray(val)) return val.filter(Boolean);
+  if (typeof val === "object") return Object.values(val).filter(Boolean);
+  return fallback;
+}
+
+const QUESTION_SUGGESTIONS = {
+  "Listening: Multiple Choice": {
+    strategy: "Read the stem first and underline keywords before the audio starts. Watch out for distractors ('I thought about X, but actually Y is better')—wait until the speaker finishes the entire thought before locking your answer."
+  },
+  "Listening: Matching": {
+    strategy: "The numbered questions follow exact audio order, while the lettered box options are paraphrased. Quickly write synonyms beside the box options during the 30-second prep time."
+  },
+  "Listening: Form / Note / Table / Summary": {
+    strategy: "Check the word limit (e.g., ONE WORD AND/OR A NUMBER) and predict the part of speech (noun, plural, price, date) before listening. In Section 4, listen for signpost words ('Firstly', 'Turning to', 'As a result')."
+  },
+  "Listening: Map / Plan / Diagram Labelling": {
+    strategy: "Locate the 'You are here' starting point immediately and trace the speaker's path using spatial prepositions ('opposite', 'just past', 'in the far corner')."
+  },
+  "Listening: Sentence / Short-Answer Completion": {
+    strategy: "Read around the gap to ensure your captured word fits grammatically (singular vs. plural, verb tense) and never exceed the stated word limit."
+  },
+  "Reading: True / False / Not Given": {
+    strategy: "Answers appear in strict text order. Focus on qualifying words ('all', 'mainly', 'rarely', 'only'). Choose FALSE only if the passage directly contradicts the statement; choose NOT GIVEN if the text is silent on that claim."
+  },
+  "Reading: Yes / No / Not Given": {
+    strategy: "Distinguish between facts cited by the author and the author's own opinion. Look for attitude markers ('unfortunately', 'convincingly', 'it is doubtful that')."
+  },
+  "Reading: Matching Headings": {
+    strategy: "Read the paragraph BEFORE looking at the headings list so you aren't tricked by single-word traps. Summarize the paragraph's main idea in 4–5 words using the topic sentence and any 'However/Yet' contrast."
+  },
+  "Reading: Multiple Choice": {
+    strategy: "Locate the target paragraph using proper nouns/keywords, read the full paragraph carefully, and eliminate options that are too extreme, reversed, or not mentioned."
+  },
+  "Reading: Matching Information / Features": {
+    strategy: "Questions are NOT in passage order—do this question set LAST for that passage, after completing ordered questions (like T/F/NG or gap-fill) so you already know every paragraph's layout."
+  },
+  "Reading: Sentence / Summary Completion": {
+    strategy: "Identify the exact 1–2 paragraphs summarized, predict the missing word class (noun/adjective/verb), and check that the word from the text fits the summary's grammar."
+  },
+  "Reading: Short-Answer Questions": {
+    strategy: "Underline question words ('How many', 'Which material', 'What caused') and copy exact words from the passage within the stated word limit."
+  }
+};
+
+function rawScoreToBand(correctOutOf40) {
+  const s = Math.max(0, Math.min(40, Number(correctOutOf40) || 0));
+  if (s >= 39) return 9.0; if (s >= 37) return 8.5; if (s >= 35) return 8.0;
+  if (s >= 33) return 7.5; if (s >= 30) return 7.0; if (s >= 27) return 6.5;
+  if (s >= 23) return 6.0; if (s >= 19) return 5.5; if (s >= 15) return 5.0;
+  if (s >= 13) return 4.5; if (s >= 10) return 4.0; return 3.5;
+}
+
+function getDefaultData() {
+  const now = new Date();
+  const plusDays = (d) => { const dt = new Date(now.getTime() + d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
+  const minusDays = (d) => { const dt = new Date(now.getTime() - d * 86400000); dt.setHours(23, 59, 0, 0); return dt.toISOString(); };
+
+  return {
+    students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+    announcements: [
+      { id: "ann-1", tag: "MOCK EXAM", pinned: true, title: "Mrs Full IELTS Mock Exam — Saturday at 10:00 AM", body: "All Mrs group students must arrive 15 minutes early with a pencil, eraser, and Student ID. Listening audio will be played via speaker—no late entry once Section 1 starts.", createdAt: minusDays(1) },
+      { id: "ann-2", tag: "HOMEWORK NOTICE", pinned: false, title: "Upload Completed Workbook Pages & Section Mistakes", body: "Open your assignment, upload clear photos of your completed pages, and enter your Listening/Reading mistakes per section so your personalized study plan updates automatically.", createdAt: minusDays(2) },
+      { id: "ann-3", tag: "STUDY TIP", pinned: false, title: "Writing Task 2 Focus: Academic Hedging for Band 7+", body: "Use natural hedging collocations from Daily Anki: 'tend to', 'is likely to', 'may inadvertently lead to', and 'can exacerbate'.", createdAt: minusDays(4) }
+    ],
+    assignments: [
+      { id: "asg-1", skill: "GRAMMAR", title: "Complete Sections 59-62", description: "Complete Exercises:\n59  prefer and would rather\n60  Preposition (in/for/about etc.) + -ing\n61  be/get used to ... (I'm used to ...)\n62  Verb + preposition + -ing (succeed in -ing / insist on -ing etc.)", instructionImage: "", deadline: plusDays(2), targetStudent: "ALL" },
+      { id: "asg-2", skill: "LISTENING", title: "3x LISTENING Test Set(s) + Section Mistake Log", description: "Complete 3 Listening tests under exam timing. Upload your result screenshot and enter your mistakes per section & question type.", instructionImage: "", deadline: plusDays(3), targetStudent: "ALL" },
+      { id: "asg-3", skill: "READING", title: "Academic Reading Set #4 (Passages 1–3) + Error Analysis", description: "Complete 40 questions in 60 minutes. Log mistakes for Passage 1, 2, and 3 and tag which question types caused errors.", instructionImage: "", deadline: plusDays(4), targetStudent: "ALL" },
+      { id: "asg-4", skill: "WRITING", title: "Causes/Problems and Solutions Essay (Homework 1)", description: "Write at least 260 words using 3 academic hedging structures. Paste your essay or upload clear workbook photos.", instructionImage: "", deadline: plusDays(5), targetStudent: "ALL" }
+    ],
+    submissions: [],
+    testLogs: [
+      { id: "tst-1", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Listening", testName: "October Mock", date: "2026-10-20", sections: { s1: 1, s2: 2, s3: 5, s4: 3 }, totalMistakes: 11, band: 6.5, questionMistakes: { "Listening: Multiple Choice": 5, "Listening: Matching": 4, "Listening: Form / Note / Table / Summary": 2 } },
+      { id: "tst-2", studentId: "ST-101", studentName: "Aidar Zhasmin", skill: "Reading", testName: "Reading #1 (Nov 23)", date: "2026-11-23", sections: { p1: 2, p2: 5, p3: 7 }, totalMistakes: 14, band: 6.0, questionMistakes: { "Reading: True / False / Not Given": 6, "Reading: Matching Headings": 5, "Reading: Multiple Choice": 3 } }
+    ],
+    mockBenchmarks: [
+      { studentId: "ST-101", studentName: "Aidar Zhasmin", history: [
+        { label: "October Mock", listening: 6.0, reading: 6.5, writing: 5.5, speaking: 5.5, overall: 6.0 },
+        { label: "November Mock", listening: 6.5, reading: 6.0, writing: 6.0, speaking: 6.0, overall: 6.0 },
+        { label: "December Mock", listening: 7.0, reading: 6.5, writing: 6.0, speaking: 6.5, overall: 6.5 }
+      ]}
+    ],
+    ankiCards: [
+      { id: "ank-1", category: "Writing Hedging", front: "may inadvertently lead to", back: "Definition: might unintentionally cause a negative outcome.\nExample: Over-reliance on private vehicles may inadvertently lead to severe urban congestion." },
+      { id: "ank-2", category: "Writing Hedging", front: "can exacerbate", back: "Definition: can make an existing problem worse.\nExample: Rapid deforestation can exacerbate soil erosion and biodiversity loss." },
+      { id: "ank-3", category: "Writing Hedging", front: "tend to / is likely to", back: "Definition: generally happens in most cases.\nExample: Young professionals tend to relocate to major cities for career advancement." },
+      { id: "ank-4", category: "Speaking Band 7+", front: "strike a healthy balance between", back: "Definition: give equal, sensible attention to two things.\nExample: Students need to strike a healthy balance between study and rest." },
+      { id: "ank-5", category: "Reading Paraphrase", front: "mitigate / alleviate", back: "Definition: reduce the severity or harm of something." },
+      { id: "ank-6", category: "Reading Paraphrase", front: "unprecedented", back: "Definition: never done or known before." }
+    ],
+    extras: [],
+    resources: [
+      { id: "res-1", skill: "Reading", title: "True / False / Not Given Master Guide", description: "Step-by-step elimination checklist and qualifier word list for Mrs students.", tag: "Strategy Sheet", link: "https://ielts.org/take-a-test/preparation-resources" },
+      { id: "res-2", skill: "Listening", title: "Section 3 & 4 Distractor & Signpost Phrases", description: "50 high-frequency speaker correction cues and lecture transition markers.", tag: "Cheat Sheet", link: "https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" },
+      { id: "res-3", skill: "Writing", title: "Band 7.5+ Task 2 Essay Blueprints", description: "Clear paragraph templates, hedging structures, and natural collocations.", tag: "Writing Template", link: "https://ielts.idp.com/prepare/article-ielts-writing-task-2" },
+      { id: "res-4", skill: "Speaking", title: "Speaking Part 1, 2 & 3 Current Topic Bank", description: "Practice questions on Friendships, Hometown, Technology, and Education.", tag: "Cue Cards", link: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking" }
+    ]
+  };
+}
+
+function mergeStudentsWithDefaults(rawStudents) {
+  const arr = toArray(rawStudents, []);
+  if (!arr.length) return JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+  return arr;
+}
+
+function normalizeData(rawObj, useSeedIfEmpty) {
+  const def = getDefaultData();
+  if (!rawObj) return useSeedIfEmpty ? def : {
+    students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+    announcements: [], assignments: [], submissions: [], testLogs: [], mockBenchmarks: [], ankiCards: [], extras: [], resources: []
+  };
+  return {
+    students: mergeStudentsWithDefaults(rawObj.students),
+    announcements: toArray(rawObj.announcements, useSeedIfEmpty ? def.announcements : []),
+    assignments: toArray(rawObj.assignments, useSeedIfEmpty ? def.assignments : []),
+    submissions: toArray(rawObj.submissions, []),
+    testLogs: toArray(rawObj.testLogs, useSeedIfEmpty ? def.testLogs : []),
+    mockBenchmarks: toArray(rawObj.mockBenchmarks, useSeedIfEmpty ? def.mockBenchmarks : []).map(b => ({
+      ...b,
+      history: toArray(b.history, [])
+    })),
+    ankiCards: toArray(rawObj.ankiCards, useSeedIfEmpty ? def.ankiCards : []),
+    extras: toArray(rawObj.extras, []),
+    resources: toArray(rawObj.resources, useSeedIfEmpty ? def.resources : [])
+  };
+}
+
+function loadLocalData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const def = getDefaultData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+    return normalizeData(JSON.parse(raw), false);
+  } catch (e) {
+    return getDefaultData();
+  }
+}
+
+async function syncFromCloud() {
+  const fb = getFirebaseUrl();
+  if (!fb) return { data: loadLocalData(), synced: false };
+  try {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error("Fetch failed");
+    const cloudData = await res.json();
+    if (cloudData === null) {
+      const local = loadLocalData();
+      await pushToCloud(local);
+      return { data: local, synced: true };
+    }
+    const merged = normalizeData(cloudData, false);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    return { data: merged, synced: true };
+  } catch (err) {
+    return { data: loadLocalData(), synced: false };
+  }
+}
+
+async function pushToCloud(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const fb = getFirebaseUrl();
+  if (!fb) return false;
+  try {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v2.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    return res.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+
+let appData = loadLocalData();
+let currentUser = null;
+let currentAsgFilter = "todo";
+let myWeakFilter = "All";
+let grpWeakFilter = "All";
+let resFilter = "All";
+let ankiIndex = 0;
+let ankiFlipped = false;
+let uploadedImagesList = [];
+let trajChartInstance = null;
+let benchChartInstance = null;
+
+const LISTENING_QTYPES = ["Listening: Multiple Choice", "Listening: Matching", "Listening: Form / Note / Table / Summary", "Listening: Map / Plan / Diagram Labelling", "Listening: Sentence / Short-Answer Completion"];
+const READING_QTYPES = ["Reading: True / False / Not Given", "Reading: Yes / No / Not Given", "Reading: Matching Headings", "Reading: Multiple Choice", "Reading: Matching Information / Features", "Reading: Sentence / Summary Completion", "Reading: Short-Answer Questions"];
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await refreshAllData();
+  const savedUser = localStorage.getItem("mrs_ielts_student_v2");
+  if (savedUser) {
+    try {
+      const parsed = JSON.parse(savedUser);
+      const validStu = appData.students.find(s => s.id === parsed.id);
+      if (validStu) {
+        currentUser = { id: validStu.id, name: validStu.name };
+        showAppShell();
+        renderAll();
+        return;
+      }
+    } catch (e) {}
+  }
+  document.getElementById("loginView").classList.remove("hidden");
+});
+
+async function handleStudentLogin() {
+  const id = (document.getElementById("loginIdInput").value || "").trim().toUpperCase();
+  const pass = (document.getElementById("loginPassInput").value || "").trim();
+  const errEl = document.getElementById("loginErrorMsg");
+  errEl.classList.add("hidden");
+
+  if (!id || !pass) {
+    errEl.textContent = "Please enter both your Student ID and Password.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  // Sync latest student credentials from Firebase before verifying
+  const res = await syncFromCloud();
+  appData = res.data;
+
+  const stu = appData.students.find(s => s.id.toUpperCase() === id);
+  if (!stu) {
+    errEl.textContent = "Student ID not found in Mrs Group roster (use ST-101 to ST-116).";
+    errEl.classList.remove("hidden");
+    return;
+  }
+  if (stu.password !== pass) {
+    errEl.textContent = "Incorrect password. Contact your teacher if you need a password reset.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  currentUser = { id: stu.id, name: stu.name };
+  localStorage.setItem("mrs_ielts_student_v2", JSON.stringify(currentUser));
+  document.getElementById("loginView").classList.add("hidden");
+  showAppShell();
+  renderAll();
+}
+
+function handleLogout() {
+  localStorage.removeItem("mrs_ielts_student_v2");
+  currentUser = null;
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function showAppShell() {
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("headerStudentId").textContent = currentUser.id;
+  document.getElementById("headerStudentName").textContent = currentUser.name;
+}
+
+function openChangePasswordModal() {
+  document.getElementById("cpStudentLabel").textContent = `${currentUser.name} (${currentUser.id})`;
+  document.getElementById("cpCurrentInput").value = "";
+  document.getElementById("cpNewInput").value = "";
+  document.getElementById("cpConfirmInput").value = "";
+  document.getElementById("changePassModal").classList.add("open");
+}
+
+async function handleChangePassword(e) {
+  e.preventDefault();
+  const curPass = document.getElementById("cpCurrentInput").value.trim();
+  const newPass = document.getElementById("cpNewInput").value.trim();
+  const confPass = document.getElementById("cpConfirmInput").value.trim();
+
+  if (newPass !== confPass) {
+    alert("New passwords do not match.");
+    return;
+  }
+
+  const res = await syncFromCloud();
+  appData = res.data;
+  const stu = appData.students.find(s => s.id === currentUser.id);
+  if (!stu) return;
+
+  if (stu.password !== curPass) {
+    alert("Current password is incorrect.");
+    return;
+  }
+
+  stu.password = newPass;
+  const ok = await pushToCloud(appData);
+  closeModal("changePassModal");
+  alert(ok ? "Password updated and saved to cloud!" : "Password updated locally (check internet to sync).");
+}
+
+async function refreshAllData() {
+  const res = await syncFromCloud();
+  appData = res.data;
+  const pill = document.getElementById("syncStatusPill");
+  if (res.synced) { pill.textContent = "● Live Cloud Sync"; pill.classList.remove("local"); }
+  else { pill.textContent = "Local Mode"; pill.classList.add("local"); }
+  if (currentUser) renderAll();
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+  ["home", "anki", "assignments", "extras", "stats", "resources"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tabName));
+  if (tabName === "assignments") closeAssignmentDetail();
+  if (tabName === "stats") setTimeout(renderCharts, 50);
+}
+
+function formatDeadline(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "No deadline";
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+function getStudentAssignmentsState() {
+  const now = Date.now();
+  const relevant = appData.assignments.filter(a => a.targetStudent === "ALL" || a.targetStudent === currentUser.id);
+  const todo = [], missed = [], completed = [];
+  relevant.forEach(a => {
+    const sub = appData.submissions.find(s => s.assignmentId === a.id && s.studentId === currentUser.id);
+    if (sub) completed.push({ ...a, submission: sub });
+    else if (new Date(a.deadline).getTime() < now) missed.push(a);
+    else todo.push(a);
+  });
+  return { todo, missed, completed };
+}
+
+function renderAll() {
+  const { todo, missed, completed } = getStudentAssignmentsState();
+  const myExtras = appData.extras.filter(e => e.studentId === currentUser.id && e.status !== "Completed");
+
+  document.getElementById("badgeAnki").textContent = appData.ankiCards.length;
+  document.getElementById("badgeAssignments").textContent = todo.length;
+  document.getElementById("badgeAssignments").classList.toggle("zero", todo.length === 0);
+  document.getElementById("badgeExtras").textContent = myExtras.length;
+  document.getElementById("badgeExtras").classList.toggle("zero", myExtras.length === 0);
+
+  document.getElementById("statHomeTodo").textContent = todo.length;
+  document.getElementById("statHomeAnki").textContent = appData.ankiCards.length;
+
+  const benchObj = appData.mockBenchmarks.find(b => b.studentId === currentUser.id);
+  const latestBench = benchObj && benchObj.history.length ? benchObj.history[benchObj.history.length - 1] : null;
+  document.getElementById("statHomeBand").textContent = latestBench ? Number(latestBench.overall).toFixed(1) : "—";
+
+  const myWeakList = computeWeaknessList(currentUser.id, "All");
+  document.getElementById("statHomeWeak").textContent = myWeakList.length ? myWeakList[0].type : "No mistakes logged yet";
+
+  renderAnnouncements();
+  renderAnki();
+  renderAssignments(todo, missed, completed);
+  renderExtras();
+  renderDiagnostics();
+  renderCharts();
+  renderResources();
+}
+
+function renderAnnouncements() {
+  const list = document.getElementById("announcementsList");
+  list.innerHTML = appData.announcements.length ? appData.announcements.map(ann => `
+    <div style="border:1px solid ${ann.pinned ? '#bfdbfe' : 'var(--border)'};background:${ann.pinned ? '#f8fafc' : '#fff'};border-radius:12px;padding:16px 18px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <span class="skill-tag LISTENING">${esc(ann.tag || 'NOTICE')}</span>
+        ${ann.pinned ? '<span class="status-badge status-Submitted">📌 Pinned</span>' : ''}
+        <span style="font-size:12px;color:var(--muted);margin-left:auto;">${new Date(ann.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+      </div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:5px;">${esc(ann.title)}</div>
+      <div style="font-size:14px;color:#374151;line-height:1.55;white-space:pre-line;">${esc(ann.body)}</div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);font-size:14px;">No announcements yet.</p>`;
+}
+
+function renderAnki() {
+  const container = document.getElementById("ankiContainer");
+  const cards = appData.ankiCards;
+  if (!cards.length) {
+    document.getElementById("ankiProgressText").textContent = "0 cards";
+    container.innerHTML = `<p style="color:var(--muted);">No flashcards available yet.</p>`;
+    return;
+  }
+  if (ankiIndex >= cards.length) ankiIndex = 0;
+  const card = cards[ankiIndex];
+  document.getElementById("ankiProgressText").textContent = `Card ${ankiIndex + 1} of ${cards.length}`;
+  container.innerHTML = `
+    <div class="anki-card" onclick="flipAnkiCard()">
+      <span class="skill-tag WRITING" style="margin-bottom:14px;">${esc(card.category)}</span>
+      <div style="font-size:${ankiFlipped ? '16px' : '24px'};font-weight:${ankiFlipped ? '500' : '800'};color:#111827;white-space:pre-line;line-height:1.55;">
+        ${esc(ankiFlipped ? card.back : card.front)}
+      </div>
+      <div style="margin-top:20px;font-size:12px;color:var(--muted);">${ankiFlipped ? 'Rate your recall below:' : 'Click card to flip & see example'}</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn-outline" onclick="nextAnkiCard()">Again</button>
+      <button class="btn-outline" style="border-color:#fde68a;background:#fef3c7;color:#92400e;" onclick="nextAnkiCard()">Good</button>
+      <button class="btn-primary" onclick="nextAnkiCard()">Easy (Mastered) →</button>
+    </div>
+  `;
+}
+
+function flipAnkiCard() { ankiFlipped = !ankiFlipped; renderAnki(); }
+function nextAnkiCard() { ankiFlipped = false; ankiIndex = (ankiIndex + 1) % appData.ankiCards.length; renderAnki(); }
+
+function setAsgFilter(filter) {
+  currentAsgFilter = filter;
+  document.getElementById("pillTodo").classList.toggle("active", filter === "todo");
+  document.getElementById("pillMissed").classList.toggle("active", filter === "missed");
+  document.getElementById("pillCompleted").classList.toggle("active", filter === "completed");
+  const { todo, missed, completed } = getStudentAssignmentsState();
+  renderAssignments(todo, missed, completed);
+}
+
+function renderAssignments(todo, missed, completed) {
+  document.getElementById("pillTodo").textContent = `To Do (${todo.length})`;
+  document.getElementById("pillMissed").textContent = `Missed (${missed.length})`;
+  document.getElementById("pillCompleted").textContent = `Completed (${completed.length})`;
+
+  const listEl = document.getElementById("assignmentsList");
+  const headerEl = document.getElementById("asgListHeader");
+  let items = currentAsgFilter === "todo" ? todo : currentAsgFilter === "missed" ? missed : completed;
+  headerEl.textContent = currentAsgFilter === "todo" ? "CURRENT ASSIGNMENTS" : currentAsgFilter === "missed" ? "MISSED DEADLINES (LATE SUBMISSION ALLOWED)" : "SUBMITTED & VERIFIED HOMEWORK";
+
+  if (!items.length) {
+    listEl.innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;">No assignments in this category.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(item => {
+    const sub = item.submission;
+    let badgeHtml = currentAsgFilter === "missed" ? `<span class="status-badge status-Missed">Missed Deadline</span>` : `<span class="status-badge status-ToDo">To Do</span>`;
+    if (sub) {
+      badgeHtml = sub.status === "Verified"
+        ? `<span class="status-badge status-Verified">Verified: Band ${esc(sub.band || '7.0')}</span>`
+        : `<span class="status-badge status-Submitted">Submitted</span>`;
+    }
+    return `
+      <div class="asg-card">
+        <div style="flex:1;min-width:250px;">
+          <div class="asg-top">
+            <span class="skill-tag ${esc(item.skill)}">${esc(item.skill)}</span>
+            <span class="asg-title">${esc(item.title)}</span>
+          </div>
+          <div style="font-size:13.5px;color:#4b5563;margin-bottom:8px;white-space:pre-line;">${esc(item.description)}</div>
+          <div class="asg-meta">
+            <span>Deadline: <strong>${formatDeadline(item.deadline)}</strong></span>
+            ${badgeHtml}
+          </div>
+        </div>
+        <div>
+          <button class="${sub ? 'btn-outline' : 'btn-primary'}" onclick="openAssignmentDetail('${esc(item.id)}')">
+            ${sub ? (sub.feedback ? 'View Feedback & Submission' : 'Open / Edit Submission') : 'Open & Upload Homework'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openAssignmentDetail(asgId) {
+  const asg = appData.assignments.find(a => a.id === asgId);
+  if (!asg) return;
+  const existingSub = appData.submissions.find(s => s.assignmentId === asgId && s.studentId === currentUser.id);
+
+  document.getElementById("subAsgId").value = asg.id;
+  document.getElementById("subAsgSkill").value = asg.skill;
+  document.getElementById("detailAsgTitle").textContent = asg.title;
+  document.getElementById("detailAsgDue").textContent = `Due: ${formatDeadline(asg.deadline)}`;
+  document.getElementById("detailAsgSkill").textContent = asg.skill;
+  document.getElementById("detailAsgSkill").className = `skill-tag ${asg.skill}`;
+  document.getElementById("detailAsgDesc").textContent = asg.description;
+  document.getElementById("subNotesInput").value = existingSub ? (existingSub.notes || "") : "";
+  document.getElementById("subImageInput").value = "";
+
+  const instImgWrap = document.getElementById("detailInstructionImgWrap");
+  const instImg = document.getElementById("detailInstructionImg");
+  if (asg.instructionImage) {
+    instImg.src = asg.instructionImage;
+    instImgWrap.classList.remove("hidden");
+  } else {
+    instImgWrap.classList.add("hidden");
+  }
+
+  if (existingSub && Array.isArray(existingSub.images) && existingSub.images.length) {
+    uploadedImagesList = [...existingSub.images];
+  } else if (existingSub && existingSub.imageData) {
+    uploadedImagesList = [existingSub.imageData];
+  } else {
+    uploadedImagesList = [];
+  }
+  renderUploadedImagePreviews();
+
+  const fbBox = document.getElementById("detailTeacherFeedbackBox");
+  if (existingSub && existingSub.feedback) {
+    fbBox.classList.remove("hidden");
+    fbBox.innerHTML = `<strong>Teacher Feedback (Verified: Band ${esc(existingSub.band)}):</strong><br/><span style="font-size:13.5px;white-space:pre-line;">${esc(existingSub.feedback)}</span>`;
+  } else {
+    fbBox.classList.add("hidden");
+  }
+
+  const logger = document.getElementById("hwSectionLogger");
+  if (asg.skill === "LISTENING" || asg.skill === "READING") {
+    logger.classList.remove("hidden");
+    const isL = asg.skill === "LISTENING";
+    const secLabels = isL ? ["Sec 1 (Q1–10)", "Sec 2 (Q11–20)", "Sec 3 (Q21–30)", "Sec 4 (Q31–40)"] : ["Passage 1", "Passage 2", "Passage 3"];
+    document.getElementById("hwSectionInputs").style.gridTemplateColumns = `repeat(${secLabels.length}, 1fr)`;
+    document.getElementById("hwSectionInputs").innerHTML = secLabels.map((lbl, idx) => `
+      <div><label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:3px;">${lbl}</label><input type="number" min="0" max="14" value="0" id="hwSec_${idx}" class="form-control" style="padding:6px 8px;" /></div>
+    `).join("");
+
+    const qTypes = isL ? LISTENING_QTYPES : READING_QTYPES;
+    document.getElementById("hwQTypeInputs").innerHTML = qTypes.map(qt => `
+      <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--border);padding:5px 8px;border-radius:7px;font-size:12px;">
+        <span>${esc(qt.replace(/^[^:]+:\s*/, ""))}</span>
+        <input type="number" min="0" max="20" value="0" data-qtype="${esc(qt)}" class="hw-qt-input" style="width:48px;padding:3px 5px;border:1px solid #d1d5db;border-radius:5px;" />
+      </div>
+    `).join("");
+  } else {
+    logger.classList.add("hidden");
+  }
+
+  document.getElementById("asgListView").classList.add("hidden");
+  document.getElementById("asgDetailView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeAssignmentDetail() {
+  document.getElementById("asgDetailView").classList.add("hidden");
+  document.getElementById("asgListView").classList.remove("hidden");
+}
+
+function renderUploadedImagePreviews() {
+  const grid = document.getElementById("subImagesPreviewGrid");
+  grid.innerHTML = uploadedImagesList.map((src, idx) => `
+    <div style="position:relative;display:inline-block;">
+      <img src="${src}" style="height:110px;border-radius:8px;border:1px solid var(--border);" />
+      <button type="button" onclick="removeUploadedImg(${idx})" style="position:absolute;top:4px;right:4px;background:rgba(17,24,39,0.75);color:#fff;border:none;border-radius:999px;width:20px;height:20px;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+  `).join("");
+}
+
+function removeUploadedImg(idx) {
+  uploadedImagesList.splice(idx, 1);
+  renderUploadedImagePreviews();
+}
+
+function previewUploadImages(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 850;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        uploadedImagesList.push(canvas.toDataURL("image/jpeg", 0.72));
+        renderUploadedImagePreviews();
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitHomework(e) {
+  e.preventDefault();
+  const asgId = document.getElementById("subAsgId").value;
+  const skill = document.getElementById("subAsgSkill").value;
+  const notes = document.getElementById("subNotesInput").value.trim();
+  const asg = appData.assignments.find(a => a.id === asgId);
+  if (!asg) return;
+
+  if (skill === "LISTENING" || skill === "READING") {
+    const isL = skill === "LISTENING";
+    const s0 = Number(document.getElementById("hwSec_0")?.value || 0);
+    const s1 = Number(document.getElementById("hwSec_1")?.value || 0);
+    const s2 = Number(document.getElementById("hwSec_2")?.value || 0);
+    const s3 = isL ? Number(document.getElementById("hwSec_3")?.value || 0) : 0;
+    const totalMistakes = s0 + s1 + s2 + s3;
+    const qMistakes = {};
+    document.querySelectorAll(".hw-qt-input").forEach(inp => {
+      const val = Number(inp.value || 0);
+      if (val > 0) qMistakes[inp.dataset.qtype] = val;
+    });
+
+    if (totalMistakes > 0 || Object.keys(qMistakes).length > 0) {
+      appData.testLogs.push({
+        id: "tst-" + Date.now(), studentId: currentUser.id, studentName: currentUser.name,
+        skill: isL ? "Listening" : "Reading", testName: asg.title, date: new Date().toISOString().slice(0, 10),
+        sections: isL ? { s1: s0, s2: s1, s3: s2, s4: s3 } : { p1: s0, p2: s1, p3: s2 },
+        totalMistakes, band: rawScoreToBand(40 - totalMistakes), questionMistakes: qMistakes
+      });
+    }
+  }
+
+  const existingIdx = appData.submissions.findIndex(s => s.assignmentId === asgId && s.studentId === currentUser.id);
+  const subRecord = {
+    id: existingIdx >= 0 ? appData.submissions[existingIdx].id : "sub-" + Date.now(),
+    assignmentId: asgId, studentId: currentUser.id, studentName: currentUser.name, skill, title: asg.title,
+    notes,
+    images: uploadedImagesList,
+    imageData: uploadedImagesList[0] || "",
+    submittedAt: new Date().toISOString(),
+    status: "Submitted",
+    band: existingIdx >= 0 ? (appData.submissions[existingIdx].band || "") : "",
+    feedback: existingIdx >= 0 ? (appData.submissions[existingIdx].feedback || "") : ""
+  };
+  if (existingIdx >= 0) appData.submissions[existingIdx] = subRecord;
+  else appData.submissions.push(subRecord);
+
+  const ok = await pushToCloud(appData);
+  closeAssignmentDetail();
+  renderAll();
+  alert(ok ? "Homework uploaded and synced to the Mrs Admin Console!" : "Homework saved locally (check internet connection to sync).");
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function renderExtras() {
+  const list = document.getElementById("extrasList");
+  const myExtras = appData.extras.filter(e => e.studentId === currentUser.id);
+  list.innerHTML = myExtras.length ? myExtras.map(ex => `
+    <div class="asg-card">
+      <div>
+        <div class="asg-top">
+          <span class="status-badge ${ex.status === 'Completed' ? 'status-Verified' : 'status-Missed'}">${esc(ex.status)}</span>
+          <span class="asg-title">${esc(ex.title)}</span>
+        </div>
+        <div style="font-size:13.5px;color:#4b5563;margin-bottom:6px;">${esc(ex.reason)}</div>
+        <div class="asg-meta">Deadline: <strong>${formatDeadline(ex.deadline)}</strong></div>
+      </div>
+      <div>
+        ${ex.status === 'Completed' ? `<span style="font-size:13px;font-weight:700;color:var(--green);">✓ Submitted</span>` : `<button class="btn-red" onclick="openExtraModal('${esc(ex.id)}')">Submit Extra Drill</button>`}
+      </div>
+    </div>
+  `).join("") : `<div style="padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px;">Zero punishments or extra tasks assigned.</div>`;
+}
+
+function openExtraModal(id) {
+  const ex = appData.extras.find(e => e.id === id);
+  if (!ex) return;
+  document.getElementById("extraTaskId").value = ex.id;
+  document.getElementById("extraModalTitle").textContent = ex.title;
+  document.getElementById("extraNoteInput").value = "";
+  document.getElementById("extraModal").classList.add("open");
+}
+
+async function submitExtraTask(e) {
+  e.preventDefault();
+  const ex = appData.extras.find(x => x.id === document.getElementById("extraTaskId").value);
+  if (ex) {
+    ex.status = "Completed";
+    ex.submissionNote = document.getElementById("extraNoteInput").value.trim();
+    await pushToCloud(appData);
+    closeModal("extraModal");
+    renderAll();
+  }
+}
+
+function computeWeaknessList(studentIdOrNull, skillFilter) {
+  const logs = appData.testLogs.filter(t => (!studentIdOrNull || t.studentId === studentIdOrNull) && (skillFilter === "All" || t.skill === skillFilter));
+  const counts = {};
+  let totalErrors = 0;
+  logs.forEach(log => Object.entries(log.questionMistakes || {}).forEach(([qType, num]) => {
+    counts[qType] = (counts[qType] || 0) + Number(num || 0);
+    totalErrors += Number(num || 0);
+  }));
+  const testCount = Math.max(1, logs.length);
+  return Object.entries(counts)
+    .map(([type, count]) => ({ type, count, pct: totalErrors ? Math.round((count / totalErrors) * 100) : 0, avgPerTest: (count / testCount).toFixed(1) }))
+    .sort((a, b) => b.count - a.count);
+}
+
+function renderDiagnostics() {
+  const myListening = appData.testLogs.filter(t => t.studentId === currentUser.id && t.skill === "Listening");
+  const myReading = appData.testLogs.filter(t => t.studentId === currentUser.id && t.skill === "Reading");
+
+  const lTotals = [0, 0, 0, 0];
+  myListening.forEach(t => {
+    const s = t.sections || {};
+    lTotals[0] += Number(s.s1 || 0); lTotals[1] += Number(s.s2 || 0);
+    lTotals[2] += Number(s.s3 || 0); lTotals[3] += Number(s.s4 || 0);
+  });
+  const worstLIdx = lTotals.indexOf(Math.max(...lTotals));
+  const latestL = myListening[myListening.length - 1];
+  document.getElementById("listeningAvgBand").textContent = latestL ? `Latest: Band ${Number(latestL.band).toFixed(1)} (${40 - Number(latestL.totalMistakes || 0)}/40)` : "No tests yet";
+  document.getElementById("listeningSectionsGrid").innerHTML = ["Section 1", "Section 2", "Section 3", "Section 4"].map((name, i) => `
+    <div class="sec-box ${lTotals[i] > 0 && i === worstLIdx ? 'worst' : ''}">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);">${name}</div>
+      <div class="sec-num">${lTotals[i]}</div>
+      <div style="font-size:11px;color:var(--muted);">total mistakes</div>
+    </div>
+  `).join("");
+
+  const topL = computeWeaknessList(currentUser.id, "Listening")[0];
+  const sugL = topL && QUESTION_SUGGESTIONS[topL.type] ? QUESTION_SUGGESTIONS[topL.type].strategy : "Preview questions during the 30-second break and listen for signpost words.";
+  document.getElementById("listeningCoachBox").innerHTML = topL ? `
+    <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:4px;">Most Common Listening Mistake: ${esc(topL.type.replace("Listening: ", ""))} (${topL.count} mistakes • Worst in Section ${worstLIdx + 1})</div>
+    <div style="font-size:13px;color:#374151;line-height:1.5;"><strong>Suggestion for Section ${worstLIdx + 1}:</strong> ${esc(sugL)}</div>
+  ` : `<div style="font-size:13px;color:#374151;">Log a Listening test to see your section mistake breakdown and study suggestions.</div>`;
+
+  const rTotals = [0, 0, 0];
+  myReading.forEach(t => {
+    const s = t.sections || {};
+    rTotals[0] += Number(s.p1 || 0); rTotals[1] += Number(s.p2 || 0); rTotals[2] += Number(s.p3 || 0);
+  });
+  const worstRIdx = rTotals.indexOf(Math.max(...rTotals));
+  const latestR = myReading[myReading.length - 1];
+  document.getElementById("readingAvgBand").textContent = latestR ? `Latest: Band ${Number(latestR.band).toFixed(1)} (${40 - Number(latestR.totalMistakes || 0)}/40)` : "No tests yet";
+  document.getElementById("readingSectionsGrid").innerHTML = ["Passage 1", "Passage 2", "Passage 3"].map((name, i) => `
+    <div class="sec-box ${rTotals[i] > 0 && i === worstRIdx ? 'worst' : ''}">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);">${name}</div>
+      <div class="sec-num">${rTotals[i]}</div>
+      <div style="font-size:11px;color:var(--muted);">total mistakes</div>
+    </div>
+  `).join("");
+
+  const topR = computeWeaknessList(currentUser.id, "Reading")[0];
+  const sugR = topR && QUESTION_SUGGESTIONS[topR.type] ? QUESTION_SUGGESTIONS[topR.type].strategy : "Spend 15 mins on Passage 1, 20 mins on Passage 2, and 25 mins on Passage 3.";
+  document.getElementById("readingCoachBox").innerHTML = topR ? `
+    <div style="font-size:13px;font-weight:800;color:var(--brand-red);margin-bottom:4px;">Most Common Reading Mistake: ${esc(topR.type.replace("Reading: ", ""))} (${topR.count} mistakes • Worst in Passage ${worstRIdx + 1})</div>
+    <div style="font-size:13px;color:#374151;line-height:1.5;"><strong>Suggestion for Passage ${worstRIdx + 1}:</strong> ${esc(sugR)}</div>
+  ` : `<div style="font-size:13px;color:#374151;">Log a Reading test to see your passage mistake breakdown and study suggestions.</div>`;
+
+  renderWeaknessBars();
+}
+
+function setMyWeakFilter(f) { myWeakFilter = f; ["All", "Listening", "Reading"].forEach(k => document.getElementById("myWeakFilter-" + k).classList.toggle("active", k === f)); renderWeaknessBars(); }
+function setGrpWeakFilter(f) { grpWeakFilter = f; ["All", "Listening", "Reading"].forEach(k => document.getElementById("grpWeakFilter-" + k).classList.toggle("active", k === f)); renderWeaknessBars(); }
+
+function renderWeaknessBars() {
+  const myList = computeWeaknessList(currentUser.id, myWeakFilter);
+  document.getElementById("myWeakestList").innerHTML = myList.length ? myList.map((item, i) => `
+    <div class="mistake-row">
+      <div class="mistake-header"><span>${esc(item.type)} ${i === 1 ? '<span class="improving-badge">↓ Improving</span>' : ''}</span><span style="color:var(--brand-red);font-weight:700;">${item.pct}% (${item.avgPerTest}/test)</span></div>
+      <div class="progress-track"><div class="progress-fill-red" style="width:${Math.max(8, item.pct)}%;"></div></div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);font-size:13.5px;">No mistakes recorded for this filter yet.</p>`;
+
+  const grpList = computeWeaknessList(null, grpWeakFilter);
+  document.getElementById("groupWeakestList").innerHTML = grpList.length ? grpList.map(item => `
+    <div class="mistake-row">
+      <div class="mistake-header"><span>${esc(item.type)}</span><span style="color:var(--amber);font-weight:700;">${item.pct}% (${item.count})</span></div>
+      <div class="progress-track"><div class="progress-fill-amber" style="width:${Math.max(8, item.pct)}%;"></div></div>
+    </div>
+  `).join("") : `<p style="color:var(--muted);font-size:13.5px;">No group data available yet.</p>`;
+}
+
+function renderCharts() {
+  if (typeof Chart === "undefined") return;
+  const benchObj = appData.mockBenchmarks.find(b => b.studentId === currentUser.id);
+  const hist = benchObj ? benchObj.history : [];
+
+  const trajCtx = document.getElementById("trajectoryChart");
+  if (trajCtx) {
+    if (trajChartInstance) trajChartInstance.destroy();
+    trajChartInstance = new Chart(trajCtx, {
+      type: "line",
+      data: {
+        labels: hist.length ? hist.map(h => h.label) : ["No Mock Recorded"],
+        datasets: [
+          { label: "Overall (Mock)", data: hist.map(h => h.overall), borderColor: "#111827", backgroundColor: "#111827", tension: 0.3, borderWidth: 2.5 },
+          { label: "Listening", data: hist.map(h => h.listening), borderColor: "#1d4ed8", backgroundColor: "#1d4ed8", tension: 0.3, borderWidth: 2 },
+          { label: "Reading", data: hist.map(h => h.reading), borderColor: "#16a34a", backgroundColor: "#16a34a", tension: 0.3, borderWidth: 2 },
+          { label: "Writing", data: hist.map(h => h.writing), borderColor: "#d97706", backgroundColor: "#d97706", tension: 0.3, borderWidth: 2 },
+          { label: "Speaking", data: hist.map(h => h.speaking), borderColor: "#dc2626", backgroundColor: "#dc2626", tension: 0.3, borderWidth: 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 4.0, max: 9.0, ticks: { stepSize: 0.5 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+    });
+  }
+
+  const benchCtx = document.getElementById("benchmarkChart");
+  if (benchCtx) {
+    if (benchChartInstance) benchChartInstance.destroy();
+    const latest = hist.length ? hist[hist.length - 1] : { listening: 0, reading: 0, writing: 0, speaking: 0, overall: 0 };
+    benchChartInstance = new Chart(benchCtx, {
+      type: "bar",
+      data: {
+        labels: ["Listening", "Reading", "Writing", "Speaking", "Overall"],
+        datasets: [
+          { label: "You (Latest Mock)", data: [latest.listening, latest.reading, latest.writing, latest.speaking, latest.overall], backgroundColor: "#1d4ed8", borderRadius: 6 },
+          { label: "Mrs Average", data: [5.5, 5.4, 5.2, 5.6, 5.4], backgroundColor: "#94a3b8", borderRadius: 6 },
+          { label: "Mrs Highest", data: [7.5, 7.0, 6.5, 7.0, 7.0], backgroundColor: "#16a34a", borderRadius: 6 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 4.0, max: 9.0, ticks: { stepSize: 0.5 } } }, plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } } }
+    });
+  }
+}
+
+function openTestLogModal() { renderStandaloneTestFields(); document.getElementById("testLogModal").classList.add("open"); }
+
+function renderStandaloneTestFields() {
+  const isL = document.getElementById("logSkillSelect").value === "Listening";
+  const secLabels = isL ? ["Sec 1 (Q1–10)", "Sec 2 (Q11–20)", "Sec 3 (Q21–30)", "Sec 4 (Q31–40)"] : ["Passage 1", "Passage 2", "Passage 3"];
+  const secGrid = document.getElementById("logSectionGrid");
+  secGrid.style.gridTemplateColumns = `repeat(${secLabels.length}, 1fr)`;
+  secGrid.innerHTML = secLabels.map((lbl, i) => `<div><label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:3px;">${lbl}</label><input type="number" min="0" max="14" value="0" id="stLogSec_${i}" class="form-control" style="padding:7px;" /></div>`).join("");
+  const qTypes = isL ? LISTENING_QTYPES : READING_QTYPES;
+  document.getElementById("logQTypeGrid").innerHTML = qTypes.map(qt => `<div style="display:flex;align-items:center;justify-content:space-between;background:#f9fafb;border:1px solid var(--border);padding:6px 9px;border-radius:8px;font-size:12px;"><span>${esc(qt.replace(/^[^:]+:\s*/, ""))}</span><input type="number" min="0" max="20" value="0" data-qtype="${esc(qt)}" class="stlog-qt-input" style="width:48px;padding:3px 5px;border:1px solid #d1d5db;border-radius:5px;" /></div>`).join("");
+}
+
+async function submitStandaloneTestLog(e) {
+  e.preventDefault();
+  const skill = document.getElementById("logSkillSelect").value;
+  const testName = document.getElementById("logTestName").value.trim();
+  const isL = skill === "Listening";
+  const s0 = Number(document.getElementById("stLogSec_0")?.value || 0);
+  const s1 = Number(document.getElementById("stLogSec_1")?.value || 0);
+  const s2 = Number(document.getElementById("stLogSec_2")?.value || 0);
+  const s3 = isL ? Number(document.getElementById("stLogSec_3")?.value || 0) : 0;
+  const totalMistakes = s0 + s1 + s2 + s3;
+  const qMistakes = {};
+  document.querySelectorAll(".stlog-qt-input").forEach(inp => { const val = Number(inp.value || 0); if (val > 0) qMistakes[inp.dataset.qtype] = val; });
+
+  appData.testLogs.push({
+    id: "tst-" + Date.now(), studentId: currentUser.id, studentName: currentUser.name, skill, testName,
+    date: new Date().toISOString().slice(0, 10),
+    sections: isL ? { s1: s0, s2: s1, s3: s2, s4: s3 } : { p1: s0, p2: s1, p3: s2 },
+    totalMistakes, band: rawScoreToBand(40 - totalMistakes), questionMistakes: qMistakes
+  });
+  await pushToCloud(appData);
+  closeModal("testLogModal");
+  renderAll();
+}
+
+function setResFilter(f, btn) { resFilter = f; document.querySelectorAll("#resFilters .filter-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderResources(); }
+
+function renderResources() {
+  const filtered = appData.resources.filter(r => resFilter === "All" || r.skill === resFilter);
+  document.getElementById("resourcesGrid").innerHTML = filtered.map(r => `
+    <div style="border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="skill-tag ${esc(r.skill.toUpperCase())}">${esc(r.skill)}</span><span style="font-size:12px;color:var(--muted);font-weight:600;">${esc(r.tag)}</span></div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:6px;">${esc(r.title)}</div>
+        <div style="font-size:13.5px;color:#4b5563;line-height:1.5;margin-bottom:14px;">${esc(r.description)}</div>
+      </div>
+      <div><a href="${esc(r.link)}" target="_blank" rel="noopener" class="btn-outline" style="display:inline-block;text-decoration:none;">Open Resource ↗</a></div>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
