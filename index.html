@@ -1338,18 +1338,18 @@ function removeUploadedImg(idx) {
 function previewUploadImages(e) {
   const files = Array.from(e.target.files || []);
   if (!files.length) return;
-  files.forEach(file => {
+  files.slice(0, 4).forEach(file => {
     const reader = new FileReader();
     reader.onload = function(evt) {
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxW = 850;
+        const maxW = 650;
         const scale = img.width > maxW ? maxW / img.width : 1;
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        uploadedImagesList.push(canvas.toDataURL("image/jpeg", 0.72));
+        uploadedImagesList.push(canvas.toDataURL("image/jpeg", 0.62));
         renderUploadedImagePreviews();
       };
       img.src = evt.target.result;
@@ -1358,56 +1358,97 @@ function previewUploadImages(e) {
   });
 }
 
+async function saveNodeToCloud(path, payload) {
+  const fb = getFirebaseUrl();
+  if (!fb) return false;
+  try {
+    const res = await fetch(`${fb}/mrs_ielts_hub_v4/${path}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (err) {
+    return false;
+  }
+}
+
 async function submitHomework(e) {
   e.preventDefault();
-  const asgId = document.getElementById("subAsgId").value;
-  const skill = document.getElementById("subAsgSkill").value;
-  const notes = document.getElementById("subNotesInput").value.trim();
-  const asg = appData.assignments.find(a => a.id === asgId);
-  if (!asg) return;
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  const origText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Uploading to Cloud...";
 
-  if (skill === "LISTENING" || skill === "READING") {
-    const isL = skill === "LISTENING";
-    const s0 = Number(document.getElementById("hwSec_0")?.value || 0);
-    const s1 = Number(document.getElementById("hwSec_1")?.value || 0);
-    const s2 = Number(document.getElementById("hwSec_2")?.value || 0);
-    const s3 = isL ? Number(document.getElementById("hwSec_3")?.value || 0) : 0;
-    const totalMistakes = s0 + s1 + s2 + s3;
-    const qMistakes = {};
-    document.querySelectorAll(".hw-qt-input").forEach(inp => {
-      const val = Number(inp.value || 0);
-      if (val > 0) qMistakes[inp.dataset.qtype] = val;
-    });
+  try {
+    const asgId = document.getElementById("subAsgId").value;
+    const skill = document.getElementById("subAsgSkill").value;
+    const notes = document.getElementById("subNotesInput").value.trim();
+    const asg = appData.assignments.find(a => a.id === asgId);
+    if (!asg) return;
 
-    if (totalMistakes > 0 || Object.keys(qMistakes).length > 0) {
-      appData.testLogs.push({
-        id: "tst-" + Date.now(), studentId: currentUser.id, studentName: currentUser.name,
-        skill: isL ? "Listening" : "Reading", testName: asg.title, date: new Date().toISOString().slice(0, 10),
-        sections: isL ? { s1: s0, s2: s1, s3: s2, s4: s3 } : { p1: s0, p2: s1, p3: s2 },
-        totalMistakes, band: rawScoreToBand(40 - totalMistakes), questionMistakes: qMistakes
+    if (skill === "LISTENING" || skill === "READING") {
+      const isL = skill === "LISTENING";
+      const s0 = Number(document.getElementById("hwSec_0")?.value || 0);
+      const s1 = Number(document.getElementById("hwSec_1")?.value || 0);
+      const s2 = Number(document.getElementById("hwSec_2")?.value || 0);
+      const s3 = isL ? Number(document.getElementById("hwSec_3")?.value || 0) : 0;
+      const totalMistakes = s0 + s1 + s2 + s3;
+      const qMistakes = {};
+      document.querySelectorAll(".hw-qt-input").forEach(inp => {
+        const val = Number(inp.value || 0);
+        if (val > 0) qMistakes[inp.dataset.qtype] = val;
       });
+
+      if (totalMistakes > 0 || Object.keys(qMistakes).length > 0) {
+        const logId = `tst_${asgId}_${currentUser.id}`;
+        const logRecord = {
+          id: logId,
+          studentId: currentUser.id,
+          studentName: currentUser.name,
+          skill: isL ? "Listening" : "Reading",
+          testName: asg.title,
+          date: new Date().toISOString().slice(0, 10),
+          sections: isL ? { s1: s0, s2: s1, s3: s2, s4: s3 } : { p1: s0, p2: s1, p3: s2 },
+          totalMistakes,
+          band: rawScoreToBand(40 - totalMistakes),
+          questionMistakes: qMistakes
+        };
+        await saveNodeToCloud(`testLogs/${logId}`, logRecord);
+      }
     }
+
+    const subKey = `sub_${asgId}_${currentUser.id}`;
+    const existingSub = appData.submissions.find(s => s.assignmentId === asgId && s.studentId === currentUser.id);
+    const subRecord = {
+      id: subKey,
+      assignmentId: asgId,
+      studentId: currentUser.id,
+      studentName: currentUser.name,
+      skill,
+      title: asg.title,
+      notes,
+      images: uploadedImagesList,
+      imageData: uploadedImagesList[0] || "",
+      submittedAt: new Date().toISOString(),
+      status: "Submitted",
+      band: existingSub ? (existingSub.band || "") : "",
+      feedback: existingSub ? (existingSub.feedback || "") : ""
+    };
+
+    const ok = await saveNodeToCloud(`submissions/${subKey}`, subRecord);
+    if (!ok) {
+      alert("Upload failed due to unstable internet or large photo size. Please try again with fewer/smaller photos.");
+      return;
+    }
+
+    await refreshAllData();
+    closeAssignmentDetail();
+    alert("Homework uploaded and confirmed in the cloud!");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = origText;
   }
-
-  const existingIdx = appData.submissions.findIndex(s => s.assignmentId === asgId && s.studentId === currentUser.id);
-  const subRecord = {
-    id: existingIdx >= 0 ? appData.submissions[existingIdx].id : "sub-" + Date.now(),
-    assignmentId: asgId, studentId: currentUser.id, studentName: currentUser.name, skill, title: asg.title,
-    notes,
-    images: uploadedImagesList,
-    imageData: uploadedImagesList[0] || "",
-    submittedAt: new Date().toISOString(),
-    status: "Submitted",
-    band: existingIdx >= 0 ? (appData.submissions[existingIdx].band || "") : "",
-    feedback: existingIdx >= 0 ? (appData.submissions[existingIdx].feedback || "") : ""
-  };
-  if (existingIdx >= 0) appData.submissions[existingIdx] = subRecord;
-  else appData.submissions.push(subRecord);
-
-  const ok = await pushToCloud(appData);
-  closeAssignmentDetail();
-  renderAll();
-  alert(ok ? "Homework uploaded and synced to the Mrs Admin Console!" : "Homework saved locally (check internet connection to sync).");
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
