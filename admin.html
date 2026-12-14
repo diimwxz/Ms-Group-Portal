@@ -881,18 +881,34 @@ async function gradeSubmission(subId) {
   sub.feedback = document.getElementById("gradeFb_" + subId).value.trim() || "Reviewed. Keep practicing your weakest section.";
 
   const fb = getFirebaseUrl();
-  const res = await fetch(`${fb}/mrs_ielts_hub_v4/submissions/${sub.id}.json`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(sub)
-  });
+  try {
+    const getRes = await fetch(`${fb}/mrs_ielts_hub_v4/submissions.json`);
+    const rawSubs = getRes.ok ? await getRes.json() : null;
 
-  if (res.ok) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
-    renderAllAdmin();
-    alert("Feedback saved and synced to " + sub.studentName + "!");
-  } else {
-    alert("Failed to sync feedback. Check your connection and click Sync Now.");
+    let targetKey = sub.id;
+    if (Array.isArray(rawSubs)) {
+      const idx = rawSubs.findIndex(item => item && item.id === subId);
+      if (idx !== -1) targetKey = String(idx);
+    } else if (rawSubs && typeof rawSubs === "object") {
+      const foundKey = Object.keys(rawSubs).find(k => rawSubs[k] && rawSubs[k].id === subId);
+      if (foundKey) targetKey = foundKey;
+    }
+
+    const putRes = await fetch(`${fb}/mrs_ielts_hub_v4/submissions/${targetKey}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sub)
+    });
+
+    if (putRes.ok) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
+      renderAllAdmin();
+      alert("Feedback saved and synced to " + sub.studentName + "!");
+    } else {
+      alert("Failed to sync feedback (HTTP " + putRes.status + "). Check your connection.");
+    }
+  } catch (err) {
+    alert("Network error while saving feedback. Check your internet connection.");
   }
 }
 
