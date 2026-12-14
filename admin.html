@@ -879,9 +879,21 @@ async function gradeSubmission(subId) {
   sub.status = "Verified";
   sub.band = document.getElementById("gradeBand_" + subId).value.trim() || "6.5";
   sub.feedback = document.getElementById("gradeFb_" + subId).value.trim() || "Reviewed. Keep practicing your weakest section.";
-  await pushToCloud(adminData);
-  renderAllAdmin();
-  alert("Feedback sent to " + sub.studentName + "!");
+
+  const fb = getFirebaseUrl();
+  const res = await fetch(`${fb}/mrs_ielts_hub_v4/submissions/${sub.id}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(sub)
+  });
+
+  if (res.ok) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(adminData));
+    renderAllAdmin();
+    alert("Feedback saved and synced to " + sub.studentName + "!");
+  } else {
+    alert("Failed to sync feedback. Check your connection and click Sync Now.");
+  }
 }
 
 function previewAsgInstructionImg(e) {
