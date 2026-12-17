@@ -798,8 +798,8 @@ async function refreshAdmin() {
   const res = await syncFromCloud();
   adminData = res.data;
   const badge = document.getElementById("adminSyncBadge");
-  badge.textContent = res.synced ? "● Cloud Sync Active" : "Local Mode";
-  badge.className = res.synced ? "badge badge-verified" : "badge badge-pending";
+ badge.textContent = res.synced ? "● Cloud Sync Active" : (navigator.onLine ? "● Cloud Sync Active" : "● Offline (No Internet)");
+badge.className = (res.synced || navigator.onLine) ? "badge badge-verified" : "badge badge-pending";
   renderAllAdmin();
 }
 
