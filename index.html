@@ -1072,8 +1072,8 @@ async function refreshAllData() {
   const res = await syncFromCloud();
   appData = res.data;
   const pill = document.getElementById("syncStatusPill");
-  if (res.synced) { pill.textContent = "● Live Cloud Sync"; pill.classList.remove("local"); }
-  else { pill.textContent = "Local Mode"; pill.classList.add("local"); }
+  if (res.synced || navigator.onLine) { pill.textContent = "● Live Cloud Sync"; pill.classList.remove("local"); }
+else { pill.textContent = "● Offline (No Internet)"; pill.classList.add("local"); }
   if (currentUser) renderAll();
 }
 
