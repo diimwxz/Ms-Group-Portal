@@ -1363,13 +1363,14 @@ async function saveNodeToCloud(path, payload) {
   const fb = getFirebaseUrl();
   if (!fb) return false;
   try {
-    const res = await fetch(`${fb}/mrs_ielts_hub_v4/${path}.json`, {
+    const res = await cloudFetch(`${fb}/mrs_ielts_hub_v4/${path}.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
-    });
-    return res.ok;
+    }, 3);
+    return Boolean(res && res.ok);
   } catch (err) {
+    console.error("saveNodeToCloud failed:", err);
     return false;
   }
 }
@@ -1430,7 +1431,7 @@ async function submitHomework(e) {
       title: asg.title,
       notes,
       images: uploadedImagesList,
-      imageData: uploadedImagesList[0] || "",
+imageData: uploadedImagesList[0] || "",
       submittedAt: new Date().toISOString(),
       status: "Submitted",
       band: existingSub ? (existingSub.band || "") : "",
